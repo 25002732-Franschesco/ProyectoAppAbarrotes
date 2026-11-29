@@ -63,7 +63,6 @@ fun SurtidorCard(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Botones de Modificar y Eliminar a la derecha
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically

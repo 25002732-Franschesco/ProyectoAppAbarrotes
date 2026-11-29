@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -27,48 +26,48 @@ import androidx.compose.ui.unit.sp
 import org.utl.ldsm406_puntoventa.R
 import org.utl.ldsm406_puntoventa.data.producto.Producto
 
-private data class CategoriaOpcion(
+private class OpcionCatProd(
     val nombre: String,
     val icono: ImageVector
 )
 
-private val categoriasDisponibles = listOf(
-    CategoriaOpcion("Bebidas", Icons.Default.LocalDrink),
-    CategoriaOpcion("Botanas y Dulces", Icons.Default.Cookie),
-    CategoriaOpcion("Lácteos", Icons.Default.EggAlt),
-    CategoriaOpcion("Abarrotes", Icons.Default.Inventory2),
-    CategoriaOpcion("Panadería", Icons.Default.BakeryDining),
-    CategoriaOpcion("Frutas y Verduras", Icons.Default.Eco),
-    CategoriaOpcion("Carnes y Embutidos", Icons.Default.SetMeal),
-    CategoriaOpcion("Limpieza", Icons.Default.CleaningServices),
-    CategoriaOpcion("Cuidado Personal", Icons.Default.Sanitizer),
-    CategoriaOpcion("Congelados", Icons.Default.AcUnit),
-    CategoriaOpcion("Mascotas", Icons.Default.Pets),
-    CategoriaOpcion("Varios", Icons.Default.Category)
+private val listaCatsProd = listOf(
+    OpcionCatProd("Bebidas", Icons.Default.LocalDrink),
+    OpcionCatProd("Botanas y Dulces", Icons.Default.Cookie),
+    OpcionCatProd("Lácteos", Icons.Default.EggAlt),
+    OpcionCatProd("Abarrotes", Icons.Default.Inventory2),
+    OpcionCatProd("Panadería", Icons.Default.BakeryDining),
+    OpcionCatProd("Frutas y Verduras", Icons.Default.Eco),
+    OpcionCatProd("Carnes y Embutidos", Icons.Default.SetMeal),
+    OpcionCatProd("Limpieza", Icons.Default.CleaningServices),
+    OpcionCatProd("Cuidado Personal", Icons.Default.Sanitizer),
+    OpcionCatProd("Congelados", Icons.Default.AcUnit),
+    OpcionCatProd("Mascotas", Icons.Default.Pets),
+    OpcionCatProd("Varios", Icons.Default.Category)
 )
 
-private val montosRapidos = listOf(5.0, 10.0, 15.0, 20.0, 25.0, 50.0)
+private val preciosRapidos = listOf(5.0, 10.0, 15.0, 20.0, 25.0, 50.0)
 
-private fun filtrarPrecioDecimal(input: String): String {
-    val limpio = input.replace(',', '.')
-    val sb = StringBuilder()
-    var puntoUsado = false
-    for (c in limpio) {
-        when {
-            c.isDigit() -> sb.append(c)
-            c == '.' && !puntoUsado -> {
-                sb.append(c)
-                puntoUsado = true
-            }
+private fun limpiarPrecio(texto: String): String {
+    val limpio = texto.replace(',', '.')
+    var salida = ""
+    var yaHayPunto = false
+
+    for (i in limpio.indices) {
+        val c = limpio[i]
+        if (c.isDigit()) {
+            salida += c
+        } else if (c == '.' && !yaHayPunto) {
+            salida += c
+            yaHayPunto = true
         }
     }
-    val resultado = sb.toString()
-    val partes = resultado.split('.')
-    return if (partes.size == 2 && partes[1].length > 2) {
-        "${partes[0]}.${partes[1].take(2)}"
-    } else {
-        resultado
+
+    val partes = salida.split('.')
+    if (partes.size == 2 && partes[1].length > 2) {
+        return partes[0] + "." + partes[1].substring(0, 2)
     }
+    return salida
 }
 
 @Composable
@@ -77,18 +76,25 @@ fun ProductoFormView(
     onGuardar: (Producto) -> Unit,
     onEliminar: () -> Unit = {},
     onCancelar: () -> Unit
-){
+) {
     var nombre by rememberSaveable(productoEditar) { mutableStateOf(productoEditar?.nombre ?: "") }
-    var descripcion by rememberSaveable(productoEditar) { mutableStateOf(productoEditar?.descripcion ?: "") }
+    var desc by rememberSaveable(productoEditar) { mutableStateOf(productoEditar?.descripcion ?: "") }
     var precio by rememberSaveable(productoEditar) { mutableStateOf(productoEditar?.precio?.toString() ?: "") }
-    var existencia by rememberSaveable(productoEditar) { mutableStateOf(productoEditar?.existencia?.toString() ?: "") }
-    var categoria by rememberSaveable(productoEditar) { mutableStateOf(productoEditar?.categoria ?: "") }
-    var errorResId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var stock by rememberSaveable(productoEditar) { mutableStateOf(productoEditar?.existencia?.toString() ?: "") }
+    var cat by rememberSaveable(productoEditar) { mutableStateOf(productoEditar?.categoria ?: "") }
+    var error by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    val naranja = colorResource(id = R.color.naranja_4)
+    val fondoPantalla = colorResource(id = R.color.crema_1)
+    val fondoCampo = colorResource(id = R.color.crema_fondo)
+    val bordeSuave = colorResource(id = R.color.crema_3)
+    val cafeOscuro = colorResource(id = R.color.cafe_5)
+    val cafeClaro = colorResource(id = R.color.cafe_4)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colorResource(id = R.color.crema_1))
+            .background(fondoPantalla)
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -104,34 +110,33 @@ fun ProductoFormView(
             ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = colorResource(id = R.color.naranja_4).copy(alpha = 0.15f),
+                    color = naranja.copy(alpha = 0.15f),
                     modifier = Modifier.size(44.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Inventory2,
                             contentDescription = null,
-                            tint = colorResource(id = R.color.naranja_4)
+                            tint = naranja
                         )
                     }
                 }
                 Column {
+                    val titulo = if (productoEditar == null) {
+                        R.string.product_form_new_title
+                    } else {
+                        R.string.product_form_edit_title
+                    }
                     Text(
-                        text = stringResource(
-                            id = if (productoEditar == null) {
-                                R.string.product_form_new_title
-                            } else {
-                                R.string.product_form_edit_title
-                            },
-                        ),
+                        text = stringResource(id = titulo),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = colorResource(id = R.color.cafe_5)
+                        color = cafeOscuro
                     )
                     Text(
                         text = stringResource(id = R.string.product_form_subtitle),
                         style = MaterialTheme.typography.bodySmall,
-                        color = colorResource(id = R.color.cafe_4)
+                        color = cafeClaro
                     )
                 }
             }
@@ -140,47 +145,33 @@ fun ProductoFormView(
                 onClick = onCancelar,
                 modifier = Modifier
                     .size(40.dp)
-                    .background(colorResource(id = R.color.crema_3).copy(alpha = 0.5f), shape = RoundedCornerShape(10.dp))
+                    .background(bordeSuave.copy(alpha = 0.5f), shape = RoundedCornerShape(10.dp))
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(id = R.string.action_cancel),
-                    tint = colorResource(id = R.color.cafe_5)
+                    tint = cafeOscuro
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(4.dp))
 
         OutlinedTextField(
             value = nombre,
             onValueChange = { nombre = it },
             label = { Text(stringResource(id = R.string.field_name)) },
             singleLine = true,
-            leadingIcon = { Icon(Icons.Default.ShoppingBag, null, tint = colorResource(R.color.naranja_4)) },
+            leadingIcon = { Icon(Icons.Default.ShoppingBag, null, tint = naranja) },
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colorResource(R.color.naranja_4),
-                unfocusedBorderColor = colorResource(R.color.crema_3),
-                focusedLabelColor = colorResource(R.color.naranja_4),
-                unfocusedLabelColor = colorResource(R.color.cafe_4)
-            )
+            modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
-            value = descripcion,
-            onValueChange = { descripcion = it },
+            value = desc,
+            onValueChange = { desc = it },
             label = { Text(stringResource(id = R.string.field_description)) },
-            leadingIcon = { Icon(Icons.Default.Description, null, tint = colorResource(R.color.naranja_4)) },
+            leadingIcon = { Icon(Icons.Default.Description, null, tint = naranja) },
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colorResource(R.color.naranja_4),
-                unfocusedBorderColor = colorResource(R.color.crema_3),
-                focusedLabelColor = colorResource(R.color.naranja_4),
-                unfocusedLabelColor = colorResource(R.color.cafe_4)
-            )
+            modifier = Modifier.fillMaxWidth()
         )
 
         Column(
@@ -189,26 +180,21 @@ fun ProductoFormView(
         ) {
             OutlinedTextField(
                 value = precio,
-                onValueChange = { precio = filtrarPrecioDecimal(it) },
+                onValueChange = { precio = limpiarPrecio(it) },
                 label = { Text(stringResource(id = R.string.field_price)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                leadingIcon = { Icon(Icons.Default.LocalOffer, null, tint = colorResource(R.color.naranja_4)) },
+                leadingIcon = { Icon(Icons.Default.LocalOffer, null, tint = naranja) },
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = colorResource(R.color.naranja_4),
-                    unfocusedBorderColor = colorResource(R.color.crema_3),
-                    focusedLabelColor = colorResource(R.color.naranja_4),
-                    unfocusedLabelColor = colorResource(R.color.cafe_4)
-                )
+                modifier = Modifier.fillMaxWidth()
             )
 
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 2.dp)
             ) {
-                items(montosRapidos) { monto ->
+                items(preciosRapidos.size) { i ->
+                    val monto = preciosRapidos[i]
                     Surface(
                         onClick = {
                             val actual = precio.toDoubleOrNull() ?: 0.0
@@ -220,14 +206,14 @@ fun ProductoFormView(
                             }
                         },
                         shape = RoundedCornerShape(10.dp),
-                        color = colorResource(id = R.color.crema_fondo),
-                        border = BorderStroke(1.dp, colorResource(id = R.color.crema_3))
+                        color = fondoCampo,
+                        border = BorderStroke(1.dp, bordeSuave)
                     ) {
                         Text(
-                            text = "+$${monto.toInt()}",
+                            text = "+$" + monto.toInt(),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = colorResource(id = R.color.naranja_4),
+                            color = naranja,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
@@ -236,20 +222,22 @@ fun ProductoFormView(
         }
 
         OutlinedTextField(
-            value = existencia,
-            onValueChange = { existencia = it.filter { c -> c.isDigit() } },
+            value = stock,
+            onValueChange = { texto ->
+                var soloNums = ""
+                for (i in texto.indices) {
+                    if (texto[i].isDigit()) {
+                        soloNums += texto[i]
+                    }
+                }
+                stock = soloNums
+            },
             label = { Text(stringResource(id = R.string.field_stock)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            leadingIcon = { Icon(Icons.Default.ProductionQuantityLimits, null, tint = colorResource(R.color.naranja_4)) },
+            leadingIcon = { Icon(Icons.Default.ProductionQuantityLimits, null, tint = naranja) },
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colorResource(R.color.naranja_4),
-                unfocusedBorderColor = colorResource(R.color.crema_3),
-                focusedLabelColor = colorResource(R.color.naranja_4),
-                unfocusedLabelColor = colorResource(R.color.cafe_4)
-            )
+            modifier = Modifier.fillMaxWidth()
         )
 
         Column(
@@ -263,14 +251,14 @@ fun ProductoFormView(
                 Icon(
                     imageVector = Icons.Default.Category,
                     contentDescription = null,
-                    tint = colorResource(R.color.naranja_4),
+                    tint = naranja,
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = stringResource(id = R.string.field_category),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = colorResource(R.color.cafe_5)
+                    color = cafeOscuro
                 )
             }
 
@@ -278,18 +266,19 @@ fun ProductoFormView(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 2.dp)
             ) {
-                items(categoriasDisponibles, key = { it.nombre }) { item ->
-                    val seleccionada = categoria.equals(item.nombre, ignoreCase = true)
-                    val naranja = colorResource(R.color.naranja_4)
+                items(listaCatsProd.size) { i ->
+                    val item = listaCatsProd[i]
+                    val elegida = cat.equals(item.nombre, ignoreCase = true)
+                    val fondo = if (elegida) naranja else fondoCampo
+                    val borde = if (elegida) naranja else bordeSuave
+                    val colorIcono = if (elegida) Color.White else naranja
+                    val colorTexto = if (elegida) Color.White else cafeOscuro
 
                     Surface(
-                        onClick = { categoria = item.nombre },
+                        onClick = { cat = item.nombre },
                         shape = RoundedCornerShape(12.dp),
-                        color = if (seleccionada) naranja else colorResource(R.color.crema_fondo),
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = if (seleccionada) naranja else colorResource(R.color.crema_3)
-                        )
+                        color = fondo,
+                        border = BorderStroke(1.dp, borde)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -299,14 +288,14 @@ fun ProductoFormView(
                             Icon(
                                 imageVector = item.icono,
                                 contentDescription = item.nombre,
-                                tint = if (seleccionada) Color.White else naranja,
+                                tint = colorIcono,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = item.nombre,
                                 fontSize = 13.sp,
-                                fontWeight = if (seleccionada) FontWeight.Bold else FontWeight.Medium,
-                                color = if (seleccionada) Color.White else colorResource(R.color.cafe_5)
+                                fontWeight = FontWeight.Bold,
+                                color = colorTexto
                             )
                         }
                     }
@@ -314,15 +303,13 @@ fun ProductoFormView(
             }
         }
 
-        errorResId?.let { resId ->
+        if (error != null) {
             Text(
-                text = stringResource(id = resId),
+                text = stringResource(id = error!!),
                 color = MaterialTheme.colorScheme.error,
                 fontWeight = FontWeight.Bold
             )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -334,13 +321,13 @@ fun ProductoFormView(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = colorResource(id = R.color.crema_fondo)
+                        contentColor = fondoCampo
                     ),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
                 ) {
-                    Icon(imageVector = Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Delete, null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(text = stringResource(id = R.string.action_delete))
                 }
@@ -348,46 +335,49 @@ fun ProductoFormView(
 
             Button(
                 onClick = {
-                    val precioDouble = precio.toDoubleOrNull()
-                    val existenciaInt = existencia.toIntOrNull()
-                    val validationError = when {
-                        nombre.isBlank() -> R.string.error_product_name_required
-                        descripcion.isBlank() -> R.string.error_product_description_required
-                        precioDouble == null -> R.string.error_product_price_invalid
-                        existenciaInt == null -> R.string.error_product_stock_invalid
-                        categoria.isBlank() -> R.string.error_product_category_required
-                        else -> null
-                    }
-                    errorResId = validationError
-                    if (validationError == null) {
+                    val precioNum = precio.toDoubleOrNull()
+                    val stockNum = stock.toIntOrNull()
+
+                    if (nombre.trim().isEmpty()) {
+                        error = R.string.error_product_name_required
+                    } else if (desc.trim().isEmpty()) {
+                        error = R.string.error_product_description_required
+                    } else if (precioNum == null) {
+                        error = R.string.error_product_price_invalid
+                    } else if (stockNum == null) {
+                        error = R.string.error_product_stock_invalid
+                    } else if (cat.trim().isEmpty()) {
+                        error = R.string.error_product_category_required
+                    } else {
+                        error = null
+                        val idActual = if (productoEditar != null) productoEditar.id else 0
                         onGuardar(
                             Producto(
-                                id = productoEditar?.id ?: 0,
+                                id = idActual,
                                 nombre = nombre.trim(),
-                                descripcion = descripcion.trim(),
-                                precio = precioDouble!!,
-                                existencia = existenciaInt!!,
-                                categoria = categoria.trim()
+                                descripcion = desc.trim(),
+                                precio = precioNum,
+                                existencia = stockNum,
+                                categoria = cat.trim()
                             )
                         )
                     }
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = colorResource(id = R.color.naranja_4),
-                    contentColor = colorResource(id = R.color.crema_fondo)
+                    containerColor = naranja,
+                    contentColor = fondoCampo
                 ),
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp)
             ) {
-                Text(text = stringResource(
-                    id = if (productoEditar == null) {
-                        R.string.action_save
-                    } else {
-                        R.string.action_update
-                    }
-                ), fontWeight = FontWeight.Bold)
+                val textoBoton = if (productoEditar == null) {
+                    R.string.action_save
+                } else {
+                    R.string.action_update
+                }
+                Text(text = stringResource(id = textoBoton), fontWeight = FontWeight.Bold)
             }
         }
     }

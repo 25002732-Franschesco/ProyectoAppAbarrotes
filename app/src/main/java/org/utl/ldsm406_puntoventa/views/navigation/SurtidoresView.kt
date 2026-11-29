@@ -3,7 +3,6 @@ package org.utl.ldsm406_puntoventa.views.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalShipping
@@ -23,25 +22,25 @@ import org.utl.ldsm406_puntoventa.views.modeulo_surtidor.SurtidorFormView
 
 @Composable
 fun SurtidoresView(surtidorViewModel: SurtidorViewModel = viewModel()) {
-    val surtidores by surtidorViewModel.listaSurtidores.collectAsState()
-    var surtidorEditar by remember { mutableStateOf<Surtidor?>(null) }
+    val listaSurt by surtidorViewModel.listaSurtidores.collectAsState()
+    var surtEditar by remember { mutableStateOf<Surtidor?>(null) }
 
-    if (surtidorEditar != null) {
+    if (surtEditar != null) {
         SurtidorFormView(
-            surtidorEditar = surtidorEditar,
-            onGuardar = { surtidorActualizado ->
-                surtidorViewModel.guardar(surtidorActualizado) {
-                    surtidorEditar = null
+            surtidorEditar = surtEditar,
+            onGuardar = { surtGuardado ->
+                surtidorViewModel.guardar(surtGuardado) {
+                    surtEditar = null
                 }
             },
             onEliminar = {
-                surtidorEditar?.let { surt ->
-                    surtidorViewModel.eliminar(surt)
-                    surtidorEditar = null
+                if (surtEditar != null) {
+                    surtidorViewModel.eliminar(surtEditar!!)
+                    surtEditar = null
                 }
             },
             onCancelar = {
-                surtidorEditar = null
+                surtEditar = null
             }
         )
     } else {
@@ -77,7 +76,7 @@ fun SurtidoresView(surtidorViewModel: SurtidorViewModel = viewModel()) {
                         color = colorResource(id = R.color.cafe_5)
                     )
                     Text(
-                        text = stringResource(id = R.string.suppliers_registered_count, surtidores.size),
+                        text = stringResource(id = R.string.suppliers_registered_count, listaSurt.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = colorResource(id = R.color.cafe_4)
                     )
@@ -90,15 +89,12 @@ fun SurtidoresView(surtidorViewModel: SurtidorViewModel = viewModel()) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(surtidores, key = { it.id }) { surtidor ->
+                items(listaSurt.size) { i ->
+                    val surtidor = listaSurt[i]
                     SurtidorCard(
                         surtidor = surtidor,
-                        onClick = {
-                            surtidorEditar = surtidor
-                        },
-                        onDelete = {
-                            surtidorViewModel.eliminar(surtidor)
-                        }
+                        onClick = { surtEditar = surtidor },
+                        onDelete = { surtidorViewModel.eliminar(surtidor) }
                     )
                 }
             }

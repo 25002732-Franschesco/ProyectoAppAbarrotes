@@ -3,7 +3,6 @@ package org.utl.ldsm406_puntoventa.views.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Inventory2
@@ -23,28 +22,37 @@ import org.utl.ldsm406_puntoventa.views.modulo_producto.ProductoFormView
 
 @Composable
 fun ProductosView(productoViewModel: ProductoViewModel = viewModel()) {
-    val productos by productoViewModel.productos.collectAsState()
-    var productoEditar by remember { mutableStateOf<Producto?>(null) }
+    val listaProductos by productoViewModel.productos.collectAsState()
+    var prodEditar by remember { mutableStateOf<Producto?>(null) }
 
-    if (productoEditar != null) {
+    val fondo = colorResource(id = R.color.crema_1)
+    val naranja = colorResource(id = R.color.naranja_4)
+    val cafeOscuro = colorResource(id = R.color.cafe_5)
+    val cafeClaro = colorResource(id = R.color.cafe_4)
+
+    if (prodEditar != null) {
         ProductoFormView(
-            productoEditar = productoEditar,
-            onGuardar = { productoActualizado ->
-                productoViewModel.guardar(productoActualizado) { productoEditar = null }
-            },
-            onEliminar = {
-                productoEditar?.let { prod ->
-                    productoViewModel.eliminar(prod)
-                    productoEditar = null
+            productoEditar = prodEditar,
+            onGuardar = { prodGuardado ->
+                productoViewModel.guardar(prodGuardado) {
+                    prodEditar = null
                 }
             },
-            onCancelar = { productoEditar = null }
+            onEliminar = {
+                if (prodEditar != null) {
+                    productoViewModel.eliminar(prodEditar!!)
+                    prodEditar = null
+                }
+            },
+            onCancelar = {
+                prodEditar = null
+            }
         )
     } else {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorResource(id = R.color.crema_1))
+                .background(fondo)
                 .padding(20.dp)
         ) {
             Row(
@@ -54,28 +62,28 @@ fun ProductosView(productoViewModel: ProductoViewModel = viewModel()) {
             ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = colorResource(id = R.color.naranja_4).copy(alpha = 0.15f),
+                    color = naranja.copy(alpha = 0.15f),
                     modifier = Modifier.size(44.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Inventory2,
                             contentDescription = null,
-                            tint = colorResource(id = R.color.naranja_4)
+                            tint = naranja
                         )
                     }
                 }
                 Column {
                     Text(
-                        text = stringResource(R.string.products_title),
+                        text = stringResource(id = R.string.products_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = colorResource(id = R.color.cafe_5)
+                        color = cafeOscuro
                     )
                     Text(
-                        text = stringResource(id = R.string.products_registered_count, productos.size),
+                        text = stringResource(id = R.string.products_registered_count, listaProductos.size),
                         style = MaterialTheme.typography.bodySmall,
-                        color = colorResource(id = R.color.cafe_4)
+                        color = cafeClaro
                     )
                 }
             }
@@ -86,13 +94,12 @@ fun ProductosView(productoViewModel: ProductoViewModel = viewModel()) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(productos, key = { it.id }) { producto ->
+                items(listaProductos.size) { i ->
+                    val producto = listaProductos[i]
                     ProductoCard(
                         producto = producto,
-                        onClick = { productoEditar = producto },
-                        onDelete = {
-                            productoViewModel.eliminar(producto)
-                        }
+                        onClick = { prodEditar = producto },
+                        onDelete = { productoViewModel.eliminar(producto) }
                     )
                 }
             }

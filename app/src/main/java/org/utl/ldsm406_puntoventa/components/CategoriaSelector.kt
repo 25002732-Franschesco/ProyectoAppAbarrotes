@@ -3,7 +3,6 @@ package org.utl.ldsm406_puntoventa.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -20,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.utl.ldsm406_puntoventa.R
 
-data class CategoriaProducto(
+class CategoriaProducto(
     val nombre: String,
     val icono: ImageVector
 )
@@ -47,9 +46,9 @@ fun CategoriaSelector(
     modifier: Modifier = Modifier
 ) {
     val naranja = colorResource(id = R.color.naranja_4)
-    val cremaFondo = colorResource(id = R.color.crema_fondo)
-    val cafeOscuro = colorResource(id = R.color.cafe_5)
-    val cafeSuave = colorResource(id = R.color.cafe_4)
+    val crema = colorResource(id = R.color.crema_fondo)
+    val cafe = colorResource(id = R.color.cafe_5)
+    val bordeSuave = colorResource(id = R.color.cafe_4).copy(alpha = 0.25f)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -59,25 +58,26 @@ fun CategoriaSelector(
             text = "Categoría",
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
-            color = cafeOscuro
+            color = cafe
         )
 
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(horizontal = 2.dp)
         ) {
-            items(categoriasTienda, key = { it.nombre }) { categoria ->
-                val seleccionada = categoriaSeleccionada == categoria.nombre
+            items(categoriasTienda.size) { i ->
+                val cat = categoriasTienda[i]
+                val elegida = categoriaSeleccionada == cat.nombre
+                val fondo = if (elegida) naranja else crema
+                val borde = if (elegida) naranja else bordeSuave
+                val colorTexto = if (elegida) Color.White else cafe
+                val colorIcono = if (elegida) Color.White else naranja
 
                 Surface(
-                    onClick = { onCategoriaSelected(categoria.nombre) },
+                    onClick = { onCategoriaSelected(cat.nombre) },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (seleccionada) naranja else cremaFondo,
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = if (seleccionada) naranja else cafeSuave.copy(alpha = 0.25f)
-                    ),
-                    tonalElevation = 0.dp
+                    color = fondo,
+                    border = BorderStroke(1.dp, borde)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -85,16 +85,16 @@ fun CategoriaSelector(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = categoria.icono,
-                            contentDescription = categoria.nombre,
-                            tint = if (seleccionada) Color.White else naranja,
+                            imageVector = cat.icono,
+                            contentDescription = cat.nombre,
+                            tint = colorIcono,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = categoria.nombre,
+                            text = cat.nombre,
                             fontSize = 13.sp,
-                            fontWeight = if (seleccionada) FontWeight.Bold else FontWeight.Medium,
-                            color = if (seleccionada) Color.White else cafeOscuro
+                            fontWeight = if (elegida) FontWeight.Bold else FontWeight.Medium,
+                            color = colorTexto
                         )
                     }
                 }

@@ -3,7 +3,6 @@ package org.utl.ldsm406_puntoventa.views.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -12,7 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -31,53 +30,64 @@ fun ProductosYSurtidoresView(
     productoViewModel: ProductoViewModel = viewModel(),
     surtidorViewModel: SurtidorViewModel = viewModel()
 ) {
-    val productos by productoViewModel.productos.collectAsState()
-    val surtidores by surtidorViewModel.listaSurtidores.collectAsState()
-    var mostrarFormProducto by remember { mutableStateOf(false) }
-    var productoEditar by remember { mutableStateOf<Producto?>(null) }
-    var mostrarFormSurtidor by remember { mutableStateOf(false) }
-    var surtidorEditar by remember { mutableStateOf<Surtidor?>(null) }
+    val listaProd by productoViewModel.productos.collectAsState()
+    val listaSurt by surtidorViewModel.listaSurtidores.collectAsState()
 
-    if (mostrarFormProducto) {
+    var abrirFormProd by remember { mutableStateOf(false) }
+    var prodEditar by remember { mutableStateOf<Producto?>(null) }
+
+    var abrirFormSurt by remember { mutableStateOf(false) }
+    var surtEditar by remember { mutableStateOf<Surtidor?>(null) }
+
+    val fondoArriba = colorResource(id = R.color.crema_1)
+    val fondoAbajo = colorResource(id = R.color.crema_3)
+    val tarjeta = colorResource(id = R.color.crema_2)
+    val textoBoton = colorResource(id = R.color.crema_fondo)
+    val naranja = colorResource(id = R.color.naranja_4)
+    val verde = colorResource(id = R.color.verde_4)
+    val cafeOscuro = colorResource(id = R.color.cafe_5)
+    val cafeClaro = colorResource(id = R.color.cafe_4)
+
+    if (abrirFormProd) {
         ProductoFormView(
-            productoEditar = productoEditar,
-            onGuardar = { producto ->
-                productoViewModel.guardar(producto) {
-                    mostrarFormProducto = false
-                    productoEditar = null
+            productoEditar = prodEditar,
+            onGuardar = { prodGuardado ->
+                productoViewModel.guardar(prodGuardado) {
+                    abrirFormProd = false
+                    prodEditar = null
                 }
             },
             onEliminar = {
-                productoEditar?.let { prod ->
-                    productoViewModel.eliminar(prod)
-                    mostrarFormProducto = false
-                    productoEditar = null
+                if (prodEditar != null) {
+                    productoViewModel.eliminar(prodEditar!!)
+                    abrirFormProd = false
+                    prodEditar = null
                 }
             },
             onCancelar = {
-                mostrarFormProducto = false
-                productoEditar = null
+                abrirFormProd = false
+                prodEditar = null
             }
         )
-    } else if (mostrarFormSurtidor) {
+    } else if (abrirFormSurt) {
         SurtidorFormView(
-            surtidorEditar = surtidorEditar,
-            onGuardar = { surtidor ->
-                surtidorViewModel.guardar(surtidor) {
-                    mostrarFormSurtidor = false
-                    surtidorEditar = null
+            surtidorEditar = surtEditar,
+            onGuardar = { surtGuardado ->
+                surtidorViewModel.guardar(surtGuardado) {
+                    abrirFormSurt = false
+                    surtEditar = null
                 }
             },
             onEliminar = {
-                surtidorEditar?.let { surt ->
-                    surtidorViewModel.eliminar(surt)
-                    mostrarFormSurtidor = false
-                    surtidorEditar = null
+                if (surtEditar != null) {
+                    surtidorViewModel.eliminar(surtEditar!!)
+                    abrirFormSurt = false
+                    surtEditar = null
                 }
             },
             onCancelar = {
-                mostrarFormSurtidor = false
-                surtidorEditar = null
+                abrirFormSurt = false
+                surtEditar = null
             }
         )
     } else {
@@ -85,11 +95,8 @@ fun ProductosYSurtidoresView(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    brush = verticalGradient(
-                        colors = listOf(
-                            colorResource(id = R.color.crema_1),
-                            colorResource(id = R.color.crema_3)
-                        )
+                    brush = Brush.verticalGradient(
+                        colors = listOf(fondoArriba, fondoAbajo)
                     )
                 )
                 .padding(16.dp),
@@ -102,14 +109,14 @@ fun ProductosYSurtidoresView(
             ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = colorResource(id = R.color.naranja_4).copy(alpha = 0.15f),
+                    color = naranja.copy(alpha = 0.15f),
                     modifier = Modifier.size(44.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.PlaylistAdd,
                             contentDescription = null,
-                            tint = colorResource(id = R.color.naranja_4)
+                            tint = naranja
                         )
                     }
                 }
@@ -118,12 +125,12 @@ fun ProductosYSurtidoresView(
                         text = stringResource(id = R.string.register_panel_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = colorResource(id = R.color.cafe_5)
+                        color = cafeOscuro
                     )
                     Text(
                         text = stringResource(id = R.string.register_panel_subtitle),
                         style = MaterialTheme.typography.bodySmall,
-                        color = colorResource(id = R.color.cafe_4)
+                        color = cafeClaro
                     )
                 }
             }
@@ -133,7 +140,7 @@ fun ProductosYSurtidoresView(
                     .fillMaxWidth()
                     .weight(1f),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = colorResource(id = R.color.crema_2)),
+                colors = CardDefaults.cardColors(containerColor = tarjeta),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
@@ -147,24 +154,24 @@ fun ProductosYSurtidoresView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(id = R.string.products_section_count, productos.size),
+                            text = stringResource(id = R.string.products_section_count, listaProd.size),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = colorResource(id = R.color.cafe_5)
+                            color = cafeOscuro
                         )
                         Button(
                             onClick = {
-                                productoEditar = null
-                                mostrarFormProducto = true
+                                prodEditar = null
+                                abrirFormProd = true
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = colorResource(id = R.color.naranja_4),
-                                contentColor = colorResource(id = R.color.crema_fondo)
+                                containerColor = naranja,
+                                contentColor = textoBoton
                             ),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
-                            Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(text = stringResource(id = R.string.action_add))
                         }
@@ -176,12 +183,13 @@ fun ProductosYSurtidoresView(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        items(items = productos, key = { it.id }) { producto ->
+                        items(listaProd.size) { i ->
+                            val producto = listaProd[i]
                             ProductoCard(
                                 producto = producto,
                                 onClick = {
-                                    productoEditar = producto
-                                    mostrarFormProducto = true
+                                    prodEditar = producto
+                                    abrirFormProd = true
                                 },
                                 onDelete = {
                                     productoViewModel.eliminar(producto)
@@ -197,7 +205,7 @@ fun ProductosYSurtidoresView(
                     .fillMaxWidth()
                     .weight(1f),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = colorResource(id = R.color.crema_2)),
+                colors = CardDefaults.cardColors(containerColor = tarjeta),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
@@ -211,24 +219,24 @@ fun ProductosYSurtidoresView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(id = R.string.suppliers_section_count, surtidores.size),
+                            text = stringResource(id = R.string.suppliers_section_count, listaSurt.size),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = colorResource(id = R.color.cafe_5)
+                            color = cafeOscuro
                         )
                         Button(
                             onClick = {
-                                surtidorEditar = null
-                                mostrarFormSurtidor = true
+                                surtEditar = null
+                                abrirFormSurt = true
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = colorResource(id = R.color.verde_4),
-                                contentColor = colorResource(id = R.color.crema_fondo)
+                                containerColor = verde,
+                                contentColor = textoBoton
                             ),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
-                            Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(text = stringResource(id = R.string.action_add))
                         }
@@ -240,12 +248,13 @@ fun ProductosYSurtidoresView(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        items(items = surtidores, key = { it.id }) { surtidor ->
+                        items(listaSurt.size) { i ->
+                            val surtidor = listaSurt[i]
                             SurtidorCard(
                                 surtidor = surtidor,
                                 onClick = {
-                                    surtidorEditar = surtidor
-                                    mostrarFormSurtidor = true
+                                    surtEditar = surtidor
+                                    abrirFormSurt = true
                                 },
                                 onDelete = {
                                     surtidorViewModel.eliminar(surtidor)

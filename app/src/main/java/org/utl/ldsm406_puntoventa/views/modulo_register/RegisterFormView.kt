@@ -15,7 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -31,20 +31,35 @@ fun RegisterFormView(
     onCancelar: () -> Unit
 ) {
     var nombre by rememberSaveable { mutableStateOf("") }
-    var usuario by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var passwordDos by rememberSaveable { mutableStateOf("") }
-    var errorResId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var user by rememberSaveable { mutableStateOf("") }
+    var pass by rememberSaveable { mutableStateOf("") }
+    var pass2 by rememberSaveable { mutableStateOf("") }
+    var error by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    val naranjaOscuro = colorResource(id = R.color.naranja_5)
+    val naranja = colorResource(id = R.color.naranja_4)
+    val naranjaClaro = colorResource(id = R.color.naranja_3)
+    val fondoCrema = colorResource(id = R.color.crema_1)
+    val blancoCrema = colorResource(id = R.color.crema_fondo)
+    val bordeSuave = colorResource(id = R.color.crema_3)
+    val cafeOscuro = colorResource(id = R.color.cafe_5)
+    val cafeClaro = colorResource(id = R.color.cafe_4)
+
+    val coloresCampo = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = naranja,
+        unfocusedBorderColor = bordeSuave,
+        focusedLabelColor = naranja,
+        unfocusedLabelColor = cafeClaro,
+        focusedTextColor = cafeOscuro,
+        unfocusedTextColor = cafeOscuro
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                brush = verticalGradient(
-                    colors = listOf(
-                        colorResource(R.color.naranja_5),
-                        colorResource(R.color.naranja_3)
-                    )
+                brush = Brush.verticalGradient(
+                    colors = listOf(naranjaOscuro, naranjaClaro)
                 )
             )
             .verticalScroll(rememberScrollState())
@@ -54,7 +69,7 @@ fun RegisterFormView(
     ) {
         Surface(
             shape = CircleShape,
-            color = colorResource(R.color.crema_1),
+            color = fondoCrema,
             shadowElevation = 4.dp,
             modifier = Modifier.size(64.dp)
         ) {
@@ -62,7 +77,7 @@ fun RegisterFormView(
                 Icon(
                     imageVector = Icons.Default.PersonAdd,
                     contentDescription = null,
-                    tint = colorResource(R.color.naranja_4),
+                    tint = naranja,
                     modifier = Modifier.size(32.dp)
                 )
             }
@@ -74,16 +89,14 @@ fun RegisterFormView(
             text = stringResource(id = R.string.register_user_title),
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
-            color = colorResource(R.color.crema_fondo),
+            color = blancoCrema,
             modifier = Modifier.padding(bottom = 20.dp)
         )
 
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = colorResource(R.color.crema_1)
-            ),
+            colors = CardDefaults.cardColors(containerColor = fondoCrema),
             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Column(
@@ -97,102 +110,50 @@ fun RegisterFormView(
                     onValueChange = { nombre = it },
                     label = { Text(stringResource(id = R.string.field_full_name)) },
                     singleLine = true,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = null,
-                            tint = colorResource(R.color.naranja_4)
-                        )
-                    },
+                    leadingIcon = { Icon(Icons.Default.Person, null, tint = naranja) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.naranja_4),
-                        unfocusedBorderColor = colorResource(R.color.crema_3),
-                        focusedLabelColor = colorResource(R.color.naranja_4),
-                        unfocusedLabelColor = colorResource(R.color.cafe_4),
-                        focusedTextColor = colorResource(R.color.cafe_5),
-                        unfocusedTextColor = colorResource(R.color.cafe_5)
-                    )
+                    colors = coloresCampo
                 )
 
                 OutlinedTextField(
-                    value = usuario,
-                    onValueChange = { usuario = it },
+                    value = user,
+                    onValueChange = { user = it },
                     label = { Text(stringResource(id = R.string.field_username)) },
                     singleLine = true,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = null,
-                            tint = colorResource(R.color.naranja_4)
-                        )
-                    },
+                    leadingIcon = { Icon(Icons.Default.Person, null, tint = naranja) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.naranja_4),
-                        unfocusedBorderColor = colorResource(R.color.crema_3),
-                        focusedLabelColor = colorResource(R.color.naranja_4),
-                        unfocusedLabelColor = colorResource(R.color.cafe_4),
-                        focusedTextColor = colorResource(R.color.cafe_5),
-                        unfocusedTextColor = colorResource(R.color.cafe_5)
-                    )
+                    colors = coloresCampo
                 )
 
                 OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
+                    value = pass,
+                    onValueChange = { pass = it },
                     label = { Text(stringResource(id = R.string.field_password)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Lock,
-                            contentDescription = null,
-                            tint = colorResource(R.color.naranja_4)
-                        )
-                    },
+                    leadingIcon = { Icon(Icons.Default.Lock, null, tint = naranja) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.naranja_4),
-                        unfocusedBorderColor = colorResource(R.color.crema_3),
-                        focusedLabelColor = colorResource(R.color.naranja_4),
-                        unfocusedLabelColor = colorResource(R.color.cafe_4),
-                        focusedTextColor = colorResource(R.color.cafe_5),
-                        unfocusedTextColor = colorResource(R.color.cafe_5)
-                    )
+                    colors = coloresCampo
                 )
 
                 OutlinedTextField(
-                    value = passwordDos,
-                    onValueChange = { passwordDos = it },
+                    value = pass2,
+                    onValueChange = { pass2 = it },
                     label = { Text(stringResource(id = R.string.field_confirm_password)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Lock,
-                            contentDescription = null,
-                            tint = colorResource(R.color.naranja_4)
-                        )
-                    },
+                    leadingIcon = { Icon(Icons.Default.Lock, null, tint = naranja) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.naranja_4),
-                        unfocusedBorderColor = colorResource(R.color.crema_3),
-                        focusedLabelColor = colorResource(R.color.naranja_4),
-                        unfocusedLabelColor = colorResource(R.color.cafe_4),
-                        focusedTextColor = colorResource(R.color.cafe_5),
-                        unfocusedTextColor = colorResource(R.color.cafe_5)
-                    )
+                    colors = coloresCampo
                 )
 
-                errorResId?.let { resId ->
+                if (error != null) {
                     Text(
-                        text = stringResource(id = resId),
+                        text = stringResource(id = error!!),
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
@@ -203,29 +164,31 @@ fun RegisterFormView(
 
                 Button(
                     onClick = {
-                        val validationError = when {
-                            nombre.isBlank() -> R.string.error_full_name_required
-                            usuario.isBlank() -> R.string.error_username_required
-                            password.isBlank() -> R.string.error_password_required
-                            passwordDos.isBlank() -> R.string.error_confirm_password_required
-                            password.trim() != passwordDos.trim() -> R.string.error_passwords_mismatch
-                            else -> null
-                        }
-                        errorResId = validationError
-                        if (validationError == null) {
+                        if (nombre.trim().isEmpty()) {
+                            error = R.string.error_full_name_required
+                        } else if (user.trim().isEmpty()) {
+                            error = R.string.error_username_required
+                        } else if (pass.trim().isEmpty()) {
+                            error = R.string.error_password_required
+                        } else if (pass2.trim().isEmpty()) {
+                            error = R.string.error_confirm_password_required
+                        } else if (pass.trim() != pass2.trim()) {
+                            error = R.string.error_passwords_mismatch
+                        } else {
+                            error = null
                             onGuardar(
                                 Usuario(
                                     id = 0,
                                     nombre = nombre.trim(),
-                                    usuario = usuario.trim(),
-                                    password = password.trim()
+                                    usuario = user.trim(),
+                                    password = pass.trim()
                                 )
                             )
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = colorResource(R.color.naranja_4),
-                        contentColor = colorResource(R.color.crema_fondo)
+                        containerColor = naranja,
+                        contentColor = blancoCrema
                     ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
@@ -237,9 +200,7 @@ fun RegisterFormView(
 
                 OutlinedButton(
                     onClick = onCancelar,
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = colorResource(R.color.cafe_4)
-                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cafeClaro),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()

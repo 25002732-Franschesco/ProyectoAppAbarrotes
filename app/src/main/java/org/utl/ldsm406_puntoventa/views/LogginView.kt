@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -18,6 +17,7 @@ import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,9 +30,9 @@ fun LogginView(
     onRegisterClick: () -> Unit,
     usuarioViewModel: UsuarioViewModel = viewModel()
 ) {
-    var username by remember { mutableStateOf("") }
-    val passwordState = rememberTextFieldState()
-    var errorResId by remember { mutableStateOf<Int?>(null) }
+    var usuario by remember { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<Int?>(null) }
 
     Column(
         modifier = Modifier
@@ -103,8 +103,8 @@ fun LogginView(
                 )
 
                 OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
+                    value = usuario,
+                    onValueChange = { usuario = it },
                     label = { Text(stringResource(R.string.field_username)) },
                     leadingIcon = {
                         Icon(
@@ -127,8 +127,9 @@ fun LogginView(
                     )
                 )
 
-                OutlinedSecureTextField(
-                    state = passwordState,
+                OutlinedTextField(
+                    value = pass,
+                    onValueChange = { pass = it },
                     label = { Text(stringResource(R.string.field_password)) },
                     leadingIcon = {
                         Icon(
@@ -137,6 +138,8 @@ fun LogginView(
                             tint = colorResource(R.color.naranja_4)
                         )
                     },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -150,9 +153,9 @@ fun LogginView(
                     )
                 )
 
-                errorResId?.let { resId ->
+                if (error != null) {
                     Text(
-                        text = stringResource(id = resId),
+                        text = stringResource(id = error!!),
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
@@ -163,15 +166,14 @@ fun LogginView(
 
                 Button(
                     onClick = {
-                        val passText = passwordState.text.toString()
-                        if (username.isBlank() || passText.isBlank()) {
-                            errorResId = R.string.error_fill_all_fields
+                        if (usuario.trim().isEmpty() || pass.trim().isEmpty()) {
+                            error = R.string.error_fill_all_fields
                         } else {
-                            usuarioViewModel.validarLogin(username.trim(), passText.trim()) { usuarioEncontrado ->
+                            usuarioViewModel.validarLogin(usuario.trim(), pass.trim()) { usuarioEncontrado ->
                                 if (usuarioEncontrado != null) {
                                     onLoginSuccess()
                                 } else {
-                                    errorResId = R.string.error_invalid_credentials
+                                    error = R.string.error_invalid_credentials
                                 }
                             }
                         }

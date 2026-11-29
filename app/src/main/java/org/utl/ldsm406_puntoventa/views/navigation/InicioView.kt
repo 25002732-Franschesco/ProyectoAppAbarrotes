@@ -35,95 +35,73 @@ fun InicioView(
     onItemSelected: (Int) -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
+    val fondo = colorResource(id = R.color.crema_1)
+    val tarjeta = colorResource(id = R.color.crema_fondo)
+    val cafe = colorResource(id = R.color.cafe_5)
+    val cafeSuave = colorResource(id = R.color.cafe_4)
+    val naranjaOscuro = colorResource(id = R.color.naranja_5)
+    val naranja = colorResource(id = R.color.naranja_4)
+    val naranjaClaro = colorResource(id = R.color.naranja_3)
+    val verde = colorResource(id = R.color.verde_4)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colorResource(id = R.color.crema_1))
+            .background(fondo)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(
-                    elevation = 16.dp,
-                    shape = RoundedCornerShape(28.dp),
-                    ambientColor = colorResource(id = R.color.naranja_5).copy(alpha = 0.25f),
-                    spotColor = colorResource(id = R.color.naranja_5).copy(alpha = 0.25f)
-                )
+                .shadow(12.dp, RoundedCornerShape(28.dp))
                 .clip(RoundedCornerShape(28.dp))
                 .background(
                     brush = Brush.linearGradient(
-                        colors = listOf(
-                            colorResource(id = R.color.naranja_5),
-                            colorResource(id = R.color.naranja_4),
-                            colorResource(id = R.color.naranja_3)
-                        )
+                        colors = listOf(naranjaOscuro, naranja, naranjaClaro)
                     )
                 )
+                .padding(24.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(160.dp)
-                    .align(Alignment.TopEnd)
-                    .offset(x = 40.dp, y = (-40).dp)
-                    .background(Color.White.copy(alpha = 0.12f), shape = CircleShape)
-            )
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .align(Alignment.BottomEnd)
-                    .offset(x = (-10).dp, y = 30.dp)
-                    .background(Color.White.copy(alpha = 0.08f), shape = CircleShape)
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(26.dp)
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color.White.copy(alpha = 0.2f),
+                modifier = Modifier.padding(bottom = 14.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color.White.copy(alpha = 0.2f),
-                    modifier = Modifier.padding(bottom = 14.dp)
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Storefront,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.home_title),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                            color = Color.White
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.Storefront,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = stringResource(id = R.string.home_title),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 }
-
-                Text(
-                    text = stringResource(R.string.home_welcome),
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.5).sp,
-                    color = Color.White
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.home_subtitle),
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    color = Color.White.copy(alpha = 0.9f)
-                )
             }
+
+            Text(
+                text = stringResource(id = R.string.home_welcome),
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(id = R.string.home_subtitle),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                color = Color.White.copy(alpha = 0.9f)
+            )
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -135,49 +113,59 @@ fun InicioView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.home_quick_access),
+                    text = stringResource(id = R.string.home_quick_access),
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.3).sp,
-                    color = colorResource(id = R.color.cafe_5)
+                    color = cafe
                 )
                 Text(
-                    text = stringResource(R.string.home_options),
+                    text = stringResource(id = R.string.home_options),
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = colorResource(id = R.color.cafe_4)
+                    color = cafeSuave
                 )
             }
 
-            MenuCard(
-                titulo = stringResource(R.string.home_card_products_title),
-                descripcion = stringResource(R.string.home_card_products_desc),
+            TarjetaMenu(
+                titulo = stringResource(id = R.string.home_card_products_title),
+                desc = stringResource(id = R.string.home_card_products_desc),
                 icono = Icons.Default.ShoppingCart,
-                accentColor = colorResource(id = R.color.naranja_4),
+                color = naranja,
+                fondoTarjeta = tarjeta,
+                textoOscuro = cafe,
+                textoSuave = cafeSuave,
                 onClick = { onItemSelected(2) }
             )
 
-            MenuCard(
-                titulo = stringResource(R.string.home_card_suppliers_title),
-                descripcion = stringResource(R.string.home_card_suppliers_desc),
+            TarjetaMenu(
+                titulo = stringResource(id = R.string.home_card_suppliers_title),
+                desc = stringResource(id = R.string.home_card_suppliers_desc),
                 icono = Icons.Default.Factory,
-                accentColor = colorResource(id = R.color.verde_4),
+                color = verde,
+                fondoTarjeta = tarjeta,
+                textoOscuro = cafe,
+                textoSuave = cafeSuave,
                 onClick = { onItemSelected(3) }
             )
 
-            MenuCard(
-                titulo = stringResource(R.string.home_card_register_title),
-                descripcion = stringResource(R.string.home_card_register_desc),
+            TarjetaMenu(
+                titulo = stringResource(id = R.string.home_card_register_title),
+                desc = stringResource(id = R.string.home_card_register_desc),
                 icono = Icons.Default.AppRegistration,
-                accentColor = Color(0xFF3B82F6),
+                color = Color(0xFF3B82F6),
+                fondoTarjeta = tarjeta,
+                textoOscuro = cafe,
+                textoSuave = cafeSuave,
                 onClick = { onItemSelected(1) }
             )
 
-            MenuCard(
-                titulo = stringResource(R.string.home_card_logout_title),
-                descripcion = stringResource(R.string.home_card_logout_desc),
+            TarjetaMenu(
+                titulo = stringResource(id = R.string.home_card_logout_title),
+                desc = stringResource(id = R.string.home_card_logout_desc),
                 icono = Icons.AutoMirrored.Filled.ExitToApp,
-                accentColor = Color(0xFFD97706),
+                color = Color(0xFFD97706),
+                fondoTarjeta = tarjeta,
+                textoOscuro = cafe,
+                textoSuave = cafeSuave,
                 onClick = onCerrarSesion
             )
         }
@@ -185,28 +173,23 @@ fun InicioView(
 }
 
 @Composable
-fun MenuCard(
+fun TarjetaMenu(
     titulo: String,
-    descripcion: String,
+    desc: String,
     icono: ImageVector,
-    accentColor: Color,
+    color: Color,
+    fondoTarjeta: Color,
+    textoOscuro: Color,
+    textoSuave: Color,
     onClick: () -> Unit
 ) {
     Card(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 8.dp,
-                shape = RoundedCornerShape(22.dp),
-                ambientColor = Color.Black.copy(alpha = 0.04f),
-                spotColor = Color.Black.copy(alpha = 0.04f)
-            ),
+            .shadow(6.dp, RoundedCornerShape(22.dp)),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = colorResource(id = R.color.crema_fondo)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        colors = CardDefaults.cardColors(containerColor = fondoTarjeta)
     ) {
         Row(
             modifier = Modifier
@@ -219,13 +202,13 @@ fun MenuCard(
                 modifier = Modifier
                     .size(54.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(accentColor.copy(alpha = 0.14f)),
+                    .background(color.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icono,
                     contentDescription = null,
-                    tint = accentColor,
+                    tint = color,
                     modifier = Modifier.size(26.dp)
                 )
             }
@@ -235,30 +218,30 @@ fun MenuCard(
                     text = titulo,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = colorResource(id = R.color.cafe_5)
+                    color = textoOscuro
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = descripcion,
+                    text = desc,
                     fontSize = 13.sp,
                     lineHeight = 17.sp,
-                    color = colorResource(id = R.color.cafe_4)
+                    color = textoSuave
                 )
             }
 
-            Surface(
-                shape = CircleShape,
-                color = colorResource(id = R.color.crema_2),
-                modifier = Modifier.size(32.dp)
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(textoSuave.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                        contentDescription = null,
-                        tint = colorResource(id = R.color.cafe_4),
-                        modifier = Modifier.size(13.dp)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    contentDescription = null,
+                    tint = textoSuave,
+                    modifier = Modifier.size(13.dp)
+                )
             }
         }
     }
