@@ -11,7 +11,7 @@
     <string name="home_welcome">Welcome Crack!</string>
     <string name="home_subtitle">Manage your store quickly and easily.</string>
     <string name="home_quick_access">Quick Access</string>
-    <string name="home_options">4 Options</string>
+    <string name="home_options">3 Options</string>
     <string name="home_card_products_title">Product Catalog</string>
     <string name="home_card_products_desc">Check prices, stock, and manage items</string>
     <string name="home_card_suppliers_title">Suppliers Catalog</string>
@@ -88,4 +88,32 @@
     <string name="error_password_required">Enter your password</string>
     <string name="error_confirm_password_required">Confirm your password</string>
     <string name="error_passwords_mismatch">Passwords must match</string>
+
+    <!-- New division: Catalog, POS and Dashboard -->
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_dashboard">Dashboard</string>
+
+    <string name="pos_title">Register / Quick Sale</string>
+    <string name="pos_session_summary">%1$d items in cart - Sales today: %2$d ($%3$s)</string>
+    <string name="pos_available_products">Available products</string>
+    <string name="pos_product_meta">$%1$s - Stock: %2$d</string>
+    <string name="pos_cart_title">Cart (%1$d)</string>
+    <string name="pos_item_subtotal">Qty: %1$d - Subtotal: $%2$s</string>
+    <string name="pos_clear_cart">Clear</string>
+    <string name="pos_total_label">Total:</string>
+    <string name="pos_payment_label">Customer payment ($)</string>
+    <string name="pos_change_label">Change: $%1$s</string>
+    <string name="pos_charge_button">Charge sale</string>
+
+    <string name="dashboard_title">Daily Sales Dashboard</string>
+    <string name="dashboard_subtitle">Accumulated summary of charges and items sold</string>
+    <string name="dashboard_sales_today">Sales today</string>
+    <string name="dashboard_tickets">Tickets charged</string>
+    <string name="dashboard_items_sold">Items sold</string>
+    <string name="dashboard_avg_ticket">Average ticket</string>
+    <string name="dashboard_detail_title">Daily sales breakdown (%1$d)</string>
+    <string name="dashboard_empty">No sales recorded today yet. Charge from Register or use Sell 1 unit in Catalog.</string>
+    <string name="dashboard_sale_header">Sale #%1$d - %2$d items</string>
+    <string name="dashboard_sale_payment">Paid: $%1$s - Change: $%2$s</string>
 </resources>

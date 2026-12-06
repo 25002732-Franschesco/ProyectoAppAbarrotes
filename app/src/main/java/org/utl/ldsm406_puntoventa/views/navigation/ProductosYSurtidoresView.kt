@@ -1,5 +1,6 @@
 package org.utl.ldsm406_puntoventa.views.navigation
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,7 +42,8 @@ fun ProductosYSurtidoresView(
 
     val fondoArriba = colorResource(id = R.color.crema_1)
     val fondoAbajo = colorResource(id = R.color.crema_3)
-    val tarjeta = colorResource(id = R.color.crema_2)
+    val tarjeta = colorResource(id = R.color.crema_fondo)
+    val borde = colorResource(id = R.color.crema_3)
     val textoBoton = colorResource(id = R.color.crema_fondo)
     val naranja = colorResource(id = R.color.naranja_4)
     val verde = colorResource(id = R.color.verde_4)
@@ -102,36 +104,44 @@ fun ProductosYSurtidoresView(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = tarjeta,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = naranja.copy(alpha = 0.15f),
-                    modifier = Modifier.size(44.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.PlaylistAdd,
-                            contentDescription = null,
-                            tint = naranja
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = naranja.copy(alpha = 0.15f),
+                        modifier = Modifier.size(46.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.PlaylistAdd,
+                                contentDescription = null,
+                                tint = naranja
+                            )
+                        }
+                    }
+                    Column {
+                        Text(
+                            text = stringResource(id = R.string.register_panel_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = cafeOscuro
+                        )
+                        Text(
+                            text = stringResource(id = R.string.register_panel_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cafeClaro
                         )
                     }
-                }
-                Column {
-                    Text(
-                        text = stringResource(id = R.string.register_panel_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = cafeOscuro
-                    )
-                    Text(
-                        text = stringResource(id = R.string.register_panel_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cafeClaro
-                    )
                 }
             }
 
@@ -139,14 +149,15 @@ fun ProductosYSurtidoresView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, borde),
                 colors = CardDefaults.cardColors(containerColor = tarjeta),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(12.dp)
+                        .padding(14.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -168,7 +179,7 @@ fun ProductosYSurtidoresView(
                                 containerColor = naranja,
                                 contentColor = textoBoton
                             ),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
@@ -180,19 +191,16 @@ fun ProductosYSurtidoresView(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(listaProd.size) { i ->
                             val producto = listaProd[i]
                             ProductoCard(
                                 producto = producto,
-                                onClick = {
+                                onAbrirAcciones = {
                                     prodEditar = producto
                                     abrirFormProd = true
-                                },
-                                onDelete = {
-                                    productoViewModel.eliminar(producto)
                                 }
                             )
                         }
@@ -204,14 +212,15 @@ fun ProductosYSurtidoresView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, borde),
                 colors = CardDefaults.cardColors(containerColor = tarjeta),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(12.dp)
+                        .padding(14.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -233,7 +242,7 @@ fun ProductosYSurtidoresView(
                                 containerColor = verde,
                                 contentColor = textoBoton
                             ),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
@@ -245,19 +254,16 @@ fun ProductosYSurtidoresView(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(listaSurt.size) { i ->
                             val surtidor = listaSurt[i]
                             SurtidorCard(
                                 surtidor = surtidor,
-                                onClick = {
+                                onAbrirAcciones = {
                                     surtEditar = surtidor
                                     abrirFormSurt = true
-                                },
-                                onDelete = {
-                                    surtidorViewModel.eliminar(surtidor)
                                 }
                             )
                         }

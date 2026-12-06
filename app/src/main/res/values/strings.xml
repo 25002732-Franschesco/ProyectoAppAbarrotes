@@ -5,12 +5,12 @@
     <string name="nav_products">Productos</string>
     <string name="nav_suppliers">Surtidores</string>
     <string name="nav_exit">Salir</string>
-    
+
     <string name="home_title">TIENDA LILI</string>
     <string name="home_welcome">¡Bienvenido Crack!</string>
     <string name="home_subtitle">Gestiona tu tiendita muy rápido y sencillo.</string>
     <string name="home_quick_access">Accesos Rápidos</string>
-    <string name="home_options">4 Opciones</string>
+    <string name="home_options">3 Opciones</string>
     <string name="home_card_products_title">Catálogo de Productos</string>
     <string name="home_card_products_desc">Consulta precios, stock y gestiona artículos</string>
     <string name="home_card_suppliers_title">Catálogo de Surtidores</string>
@@ -87,4 +87,31 @@
     <string name="error_password_required">Introduce tu contraseña</string>
     <string name="error_confirm_password_required">Confirma tu contraseña</string>
     <string name="error_passwords_mismatch">Las contraseñas tienen que ser las mismas</string>
+
+    <string name="nav_catalog">Catalogo</string>
+    <string name="nav_cart">Carrito</string>
+    <string name="nav_dashboard">Dashboard</string>
+
+    <string name="pos_title">Caja / Venta rapida</string>
+    <string name="pos_session_summary">%1$d art. en carrito - Ventas hoy: %2$d ($%3$s)</string>
+    <string name="pos_available_products">Productos disponibles</string>
+    <string name="pos_product_meta">$%1$s - Stock: %2$d</string>
+    <string name="pos_cart_title">Carrito (%1$d)</string>
+    <string name="pos_item_subtotal">Cant: %1$d - Subtotal: $%2$s</string>
+    <string name="pos_clear_cart">Vaciar</string>
+    <string name="pos_total_label">Total:</string>
+    <string name="pos_payment_label">Pago del cliente ($)</string>
+    <string name="pos_change_label">Cambio: $%1$s</string>
+    <string name="pos_charge_button">Cobrar venta</string>
+
+    <string name="dashboard_title">Dashboard de ventas del dia</string>
+    <string name="dashboard_subtitle">Resumen acumulado de cobros y articulos entregados</string>
+    <string name="dashboard_sales_today">Ventas del dia</string>
+    <string name="dashboard_tickets">Tickets cobrados</string>
+    <string name="dashboard_items_sold">Articulos vendidos</string>
+    <string name="dashboard_avg_ticket">Ticket promedio</string>
+    <string name="dashboard_detail_title">Detalle de ventas del dia (%1$d)</string>
+    <string name="dashboard_empty">Aun no hay ventas registradas hoy. Cobra desde Caja o usa Vender 1 unidad en Catalogo.</string>
+    <string name="dashboard_sale_header">Venta #%1$d - %2$d art.</string>
+    <string name="dashboard_sale_payment">Pago: $%1$s - Cambio: $%2$s</string>
 </resources>

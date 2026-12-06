@@ -1,125 +1,157 @@
 package org.utl.ldsm406_puntoventa.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.AppRegistration
-import androidx.compose.material.icons.filled.Factory
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.utl.ldsm406_puntoventa.R
 
-private class OpcionMenu(
-    val titulo: Int,
-    val icono: ImageVector
-)
-
 @Composable
 fun BottonBar(
     selectedItem: Int,
-    onItemSelected: (Int) -> Unit,
-    onCerrarSesion: () -> Unit = {}
+    onItemSelected: (Int) -> Unit
 ) {
-    val naranja = colorResource(id = R.color.naranja_4)
-    val fondo = colorResource(id = R.color.crema_fondo)
-    val cafe = colorResource(id = R.color.cafe_4)
+    val fondoBarra = colorResource(id = R.color.crema_fondo)
+    val itemSeleccionado = colorResource(id = R.color.naranja_5)
+    val itemNoSeleccionado = colorResource(id = R.color.cafe_4)
+    val indicadorSuave = colorResource(id = R.color.naranja_3).copy(alpha = 0.22f)
 
-    val opciones = listOf(
-        OpcionMenu(R.string.nav_home, Icons.Default.Home),
-        OpcionMenu(R.string.nav_register, Icons.Default.AppRegistration),
-        OpcionMenu(R.string.nav_products, Icons.Default.ShoppingCart),
-        OpcionMenu(R.string.nav_suppliers, Icons.Default.Factory),
-        OpcionMenu(R.string.nav_exit, Icons.AutoMirrored.Filled.ExitToApp)
-    )
-
-    val forma = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
-
-    Surface(
+    NavigationBar(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(12.dp, forma)
-            .clip(forma),
-        shape = forma,
-        color = fondo
+            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
+        containerColor = fondoBarra,
+        tonalElevation = 8.dp
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp)
-                .navigationBarsPadding()
-                .padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            for (i in opciones.indices) {
-                val opcion = opciones[i]
-                val esSalir = i == opciones.size - 1
-                val elegido = selectedItem == i
-                val texto = stringResource(id = opcion.titulo)
+        NavigationBarItem(
+            icon = { Icon(Icons.Default.Home, contentDescription = null) },
+            label = {
+                Text(
+                    text = stringResource(id = R.string.nav_home),
+                    fontSize = 10.sp,
+                    fontWeight = if (selectedItem == 0) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            selected = selectedItem == 0,
+            onClick = { onItemSelected(0) },
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = itemSeleccionado,
+                selectedTextColor = itemSeleccionado,
+                unselectedIconColor = itemNoSeleccionado,
+                unselectedTextColor = itemNoSeleccionado,
+                indicatorColor = indicadorSuave
+            )
+        )
 
-                val fondoBoton = if (elegido) naranja.copy(alpha = 0.14f) else Color.Transparent
-                val colorIcono = if (elegido) naranja else cafe
+        NavigationBarItem(
+            icon = { Icon(Icons.Default.AppRegistration, contentDescription = null) },
+            label = {
+                Text(
+                    text = stringResource(id = R.string.nav_register),
+                    fontSize = 10.sp,
+                    fontWeight = if (selectedItem == 1) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            selected = selectedItem == 1,
+            onClick = { onItemSelected(1) },
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = itemSeleccionado,
+                selectedTextColor = itemSeleccionado,
+                unselectedIconColor = itemNoSeleccionado,
+                unselectedTextColor = itemNoSeleccionado,
+                indicatorColor = indicadorSuave
+            )
+        )
 
-                Row(
-                    modifier = Modifier
-                        .height(44.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(fondoBoton)
-                        .clickable {
-                            if (esSalir) {
-                                onCerrarSesion()
-                            } else {
-                                onItemSelected(i)
-                            }
-                        }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = opcion.icono,
-                        contentDescription = texto,
-                        tint = colorIcono,
-                        modifier = Modifier.size(22.dp)
-                    )
+        NavigationBarItem(
+            icon = { Icon(Icons.Default.Inventory2, contentDescription = null) },
+            label = {
+                Text(
+                    text = stringResource(id = R.string.nav_catalog),
+                    fontSize = 10.sp,
+                    fontWeight = if (selectedItem == 2) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            selected = selectedItem == 2,
+            onClick = { onItemSelected(2) },
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = itemSeleccionado,
+                selectedTextColor = itemSeleccionado,
+                unselectedIconColor = itemNoSeleccionado,
+                unselectedTextColor = itemNoSeleccionado,
+                indicatorColor = indicadorSuave
+            )
+        )
 
-                    AnimatedVisibility(visible = elegido) {
-                        Text(
-                            text = texto,
-                            color = naranja,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-        }
+        NavigationBarItem(
+            icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
+            label = {
+                Text(
+                    text = stringResource(id = R.string.nav_cart),
+                    fontSize = 10.sp,
+                    fontWeight = if (selectedItem == 3) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            selected = selectedItem == 3,
+            onClick = { onItemSelected(3) },
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = itemSeleccionado,
+                selectedTextColor = itemSeleccionado,
+                unselectedIconColor = itemNoSeleccionado,
+                unselectedTextColor = itemNoSeleccionado,
+                indicatorColor = indicadorSuave
+            )
+        )
+
+        NavigationBarItem(
+            icon = { Icon(Icons.Default.Analytics, contentDescription = null) },
+            label = {
+                Text(
+                    text = "Dashboard",
+                    fontSize = 10.sp,
+                    fontWeight = if (selectedItem == 4) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            selected = selectedItem == 4,
+            onClick = { onItemSelected(4) },
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = itemSeleccionado,
+                selectedTextColor = itemSeleccionado,
+                unselectedIconColor = itemNoSeleccionado,
+                unselectedTextColor = itemNoSeleccionado,
+                indicatorColor = indicadorSuave
+            )
+        )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewBottonBar() {
-    BottonBar(selectedItem = 0, onItemSelected = {}, onCerrarSesion = {})
+    BottonBar(selectedItem = 4, onItemSelected = {})
 }

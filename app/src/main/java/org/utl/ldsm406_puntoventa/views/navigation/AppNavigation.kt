@@ -11,46 +11,45 @@ import org.utl.ldsm406_puntoventa.views.LogginView
 import org.utl.ldsm406_puntoventa.views.modulo_register.RegisterFormView
 
 @Composable
-fun AppNavegation(){
+fun AppNavegation() {
     val navController = rememberNavController()
+    val usuarioViewModel: UsuarioViewModel = viewModel()
 
     NavHost(
         navController = navController,
         startDestination = "Login"
-    ){
-        composable ( route = "Login" ){
-            val viewModel: UsuarioViewModel = viewModel()
-
+    ) {
+        composable(route = "Login") {
             LogginView(
-                usuarioViewModel = viewModel,
+                usuarioViewModel = usuarioViewModel,
                 onLoginSuccess = {
-                    navController.navigate(route = "Home") {
+                    navController.navigate("Home") {
                         popUpTo("Login") { inclusive = true }
                     }
                 },
                 onRegisterClick = {
-                    navController.navigate(route = "FormRegister")
+                    navController.navigate("FormRegister")
                 }
             )
         }
-        composable(route = "FormRegister") {
-            val viewModel: UsuarioViewModel = viewModel()
 
+        composable(route = "FormRegister") {
             RegisterFormView(
                 onGuardar = { usuario ->
-                    viewModel.guardar(usuario, {
+                    usuarioViewModel.guardar(usuario) {
                         navController.popBackStack()
-                    })
+                    }
                 },
                 onCancelar = {
                     navController.popBackStack()
                 }
             )
         }
-        composable ( route = "Home" ){
+
+        composable(route = "Home") {
             HomeView(
                 onCerrarSesion = {
-                    navController.navigate(route = "Login") {
+                    navController.navigate("Login") {
                         popUpTo("Home") { inclusive = true }
                     }
                 }
