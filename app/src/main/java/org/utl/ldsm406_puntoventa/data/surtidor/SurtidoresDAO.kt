@@ -21,4 +21,7 @@ interface SurtidoresDAO {
 
     @Query("SELECT * FROM surtidores")
     fun obtenerSurtidores(): Flow<List<Surtidor>>
+
+    @Query("SELECT * FROM surtidores")
+    suspend fun obtenerSurtidoresSnapshot(): List<Surtidor>
 }

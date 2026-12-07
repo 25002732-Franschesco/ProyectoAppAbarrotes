@@ -3,268 +3,90 @@ package org.utl.ldsm406_puntoventa.views.navigation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.AttachMoney
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.utl.ldsm406_puntoventa.R
+import org.utl.ldsm406_puntoventa.components.EntradaEscalonada
 import org.utl.ldsm406_puntoventa.data.producto.ProductoViewModel
-import org.utl.ldsm406_puntoventa.data.producto.VentaRegistro
 
-@Composable
-fun DashboardView(
-    productoViewModel: ProductoViewModel = viewModel()
-) {
-    val ventasHoy = productoViewModel.historialVentas
-
-    var totalVendidoDia = 0.0
-    var totalArticulosDia = 0
-    for (venta in ventasHoy) {
-        totalVendidoDia = totalVendidoDia + venta.total
-        totalArticulosDia = totalArticulosDia + venta.totalArticulos
-    }
-
-    val cantidadVentas = ventasHoy.size
-    val ticketPromedio = if (cantidadVentas > 0) totalVendidoDia / cantidadVentas else 0.0
-
-    val fondo = colorResource(id = R.color.crema_1)
-    val tarjeta = colorResource(id = R.color.crema_fondo)
-    val borde = colorResource(id = R.color.crema_3)
-    val cafeOscuro = colorResource(id = R.color.cafe_5)
-    val cafeClaro = colorResource(id = R.color.cafe_4)
-    val naranjaOscuro = colorResource(id = R.color.naranja_5)
-    val naranja = colorResource(id = R.color.naranja_4)
-    val naranjaClaro = colorResource(id = R.color.naranja_3)
-    val verde = colorResource(id = R.color.verde_4)
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(fondo)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(22.dp),
-            color = Color.Transparent,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(naranjaOscuro, naranja, naranjaClaro)
-                    ),
-                    shape = RoundedCornerShape(22.dp)
-                )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.20f),
-                    modifier = Modifier.size(50.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Analytics,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(26.dp)
-                        )
-                    }
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Dashboard de ventas del día",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = "Resumen acumulado de cobros y artículos entregados",
-                        fontSize = 12.sp,
-                        color = Color.White.copy(alpha = 0.92f)
-                    )
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            MetricaCard(
-                titulo = "Ventas del día",
-                valor = "$$totalVendidoDia",
-                icono = Icons.Default.AttachMoney,
-                acento = verde,
-                fondoTarjeta = tarjeta,
-                bordeTarjeta = borde,
-                textoOscuro = cafeOscuro,
-                textoSuave = cafeClaro,
-                modifier = Modifier.weight(1f)
-            )
-            MetricaCard(
-                titulo = "Tickets cobrados",
-                valor = cantidadVentas.toString(),
-                icono = Icons.Default.ReceiptLong,
-                acento = naranja,
-                fondoTarjeta = tarjeta,
-                bordeTarjeta = borde,
-                textoOscuro = cafeOscuro,
-                textoSuave = cafeClaro,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            MetricaCard(
-                titulo = "Artículos vendidos",
-                valor = totalArticulosDia.toString(),
-                icono = Icons.Default.Inventory2,
-                acento = naranjaOscuro,
-                fondoTarjeta = tarjeta,
-                bordeTarjeta = borde,
-                textoOscuro = cafeOscuro,
-                textoSuave = cafeClaro,
-                modifier = Modifier.weight(1f)
-            )
-            MetricaCard(
-                titulo = "Ticket promedio",
-                valor = "$$ticketPromedio",
-                icono = Icons.Default.Analytics,
-                acento = verde,
-                fondoTarjeta = tarjeta,
-                bordeTarjeta = borde,
-                textoOscuro = cafeOscuro,
-                textoSuave = cafeClaro,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Text(
-            text = "Detalle de ventas del día ($cantidadVentas)",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = cafeOscuro,
-            modifier = Modifier.padding(top = 2.dp)
-        )
-
-        if (ventasHoy.isEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, borde),
-                colors = CardDefaults.cardColors(containerColor = tarjeta)
-            ) {
-                Text(
-                    text = "Aún no hay ventas registradas hoy. Cobra desde Caja o usa \"Vender 1 unidad\" en Catálogo.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = cafeClaro,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(ventasHoy.size) { i ->
-                    VentaDiaCard(
-                        venta = ventasHoy[i],
-                        fondoTarjeta = tarjeta,
-                        bordeTarjeta = borde,
-                        textoOscuro = cafeOscuro,
-                        textoSuave = cafeClaro,
-                        acentoMonto = verde
-                    )
-                }
-            }
-        }
+private fun formatearMontoDash(valor: Double): String {
+    val limpio = if (valor < 0.0) 0.0 else valor
+    return if (limpio % 1.0 == 0.0) {
+        limpio.toInt().toString()
+    } else {
+        "%.2f".format(limpio)
     }
 }
 
 @Composable
-private fun MetricaCard(
-    titulo: String,
+private fun MiniMetricaCristal(
+    etiqueta: String,
     valor: String,
-    icono: ImageVector,
-    acento: Color,
+    colorValor: Color,
     fondoTarjeta: Color,
-    bordeTarjeta: Color,
-    textoOscuro: Color,
-    textoSuave: Color,
+    brilloCristal: Color,
+    borde: Color,
+    tintaSecundaria: Color,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, bordeTarjeta),
-        colors = CardDefaults.cardColors(containerColor = fondoTarjeta),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(16.dp),
+        color = Color.Transparent,
+        border = BorderStroke(
+            width = 1.dp,
+            brush = Brush.verticalGradient(
+                colors = listOf(
+                    brilloCristal.copy(alpha = 0.85f),
+                    borde.copy(alpha = 0.85f)
+                )
+            )
+        ),
+        shadowElevation = 3.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = titulo,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = textoSuave,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = acento.copy(alpha = 0.14f),
-                    modifier = Modifier.size(30.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = icono,
-                            contentDescription = null,
-                            tint = acento,
-                            modifier = Modifier.size(16.dp)
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            fondoTarjeta.copy(alpha = 0.94f),
+                            fondoTarjeta.copy(alpha = 0.82f)
                         )
-                    }
-                }
-            }
+                    )
+                )
+                .padding(11.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                text = etiqueta,
+                fontSize = 11.sp,
+                color = tintaSecundaria,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(
                 text = valor,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = textoOscuro,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = colorValor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -273,60 +95,446 @@ private fun MetricaCard(
 }
 
 @Composable
-private fun VentaDiaCard(
-    venta: VentaRegistro,
+private fun TarjetaDashCristal(
+    titulo: String,
+    valor: String,
+    subtitulo: String,
+    colorAcento: Color,
+    fondoAcento: Color,
+    icono: ImageVector,
     fondoTarjeta: Color,
-    bordeTarjeta: Color,
-    textoOscuro: Color,
-    textoSuave: Color,
-    acentoMonto: Color
+    brilloCristal: Color,
+    borde: Color,
+    tintaPrincipal: Color,
+    tintaSecundaria: Color,
+    modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, bordeTarjeta),
-        colors = CardDefaults.cardColors(containerColor = fondoTarjeta),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        color = Color.Transparent,
+        border = BorderStroke(
+            width = 1.dp,
+            brush = Brush.verticalGradient(
+                colors = listOf(
+                    brilloCristal.copy(alpha = 0.92f),
+                    borde.copy(alpha = 0.88f)
+                )
+            )
+        ),
+        shadowElevation = 5.dp
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                Text(
-                    text = "Venta #${venta.id}  •  ${venta.totalArticulos} art.",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = textoOscuro
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            fondoTarjeta.copy(alpha = 0.95f),
+                            fondoTarjeta.copy(alpha = 0.84f)
+                        )
+                    )
                 )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(16.dp)
+                    .align(Alignment.TopCenter)
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                brilloCristal.copy(alpha = 0.45f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = titulo,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = tintaSecundaria,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        brilloCristal.copy(alpha = 0.55f),
+                                        fondoAcento.copy(alpha = 0.95f)
+                                    )
+                                ),
+                                shape = RoundedCornerShape(9.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icono,
+                            contentDescription = null,
+                            tint = colorAcento,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+
                 Text(
-                    text = venta.resumenProductos,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = textoSuave,
-                    maxLines = 2,
+                    text = valor,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colorAcento,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (venta.pagoCliente > 0.0) {
-                    Text(
-                        text = "Pagó: $${venta.pagoCliente}  •  Cambio: $${venta.cambio}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = textoSuave
+
+                Text(
+                    text = subtitulo,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tintaPrincipal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun DashboardView(
+    productoViewModel: ProductoViewModel = viewModel()
+) {
+    val listaProductos by productoViewModel.productos.collectAsState()
+    val historialVentas by productoViewModel.historialVentasFlow.collectAsState()
+    val cuentasFiadas by productoViewModel.cuentasFiadas.collectAsState()
+
+    var totalVentas = 0.0
+    var articulosVendidos = 0
+    for (venta in historialVentas) {
+        totalVentas += venta.total
+        articulosVendidos += venta.totalArticulos
+    }
+    val ticketPromedio = if (historialVentas.isNotEmpty()) totalVentas / historialVentas.size else 0.0
+
+    var valorInventario = 0.0
+    var unidadesTotales = 0
+    var agotados = 0
+    var stockBajo = 0
+    val valorPorCategoria = mutableMapOf<String, Double>()
+
+    for (prod in listaProductos) {
+        val exist = prod.existencia.coerceAtLeast(0)
+        unidadesTotales += exist
+        if (exist == 0) agotados += 1
+        if (exist <= 5) stockBajo += 1
+
+        if (prod.precio > 0.0 && exist > 0) {
+            val subtotalProd = prod.precio * exist
+            valorInventario += subtotalProd
+            val cat = prod.categoria.trim().ifEmpty { "General" }
+            valorPorCategoria[cat] = (valorPorCategoria[cat] ?: 0.0) + subtotalProd
+        }
+    }
+
+    var saldoFiado = 0.0
+    var cuentasActivas = 0
+    for (cuenta in cuentasFiadas) {
+        if (cuenta.saldoPendiente > 0.0) {
+            saldoFiado += cuenta.saldoPendiente
+            cuentasActivas += 1
+        }
+    }
+
+    val categoriasOrdenadas = valorPorCategoria.entries
+        .sortedByDescending { it.value }
+        .take(4)
+
+    val fondoPantalla = colorResource(id = R.color.base_arena)
+    val tarjeta = colorResource(id = R.color.superficie_lino)
+    val brilloCristal = colorResource(id = R.color.superficie_lino)
+    val campo = colorResource(id = R.color.superficie_piedra)
+    val borde = colorResource(id = R.color.dock_borde)
+    val tintaPrincipal = colorResource(id = R.color.tinta_principal)
+    val tintaSecundaria = colorResource(id = R.color.tinta_secundaria)
+    val textoClaro = colorResource(id = R.color.superficie_lino)
+    val naranja = colorResource(id = R.color.acento_primario)
+    val naranjaFuerte = colorResource(id = R.color.acento_primario_fuerte)
+    val naranjaVivo = colorResource(id = R.color.acento_primario_vivo)
+    val naranjaSuave = colorResource(id = R.color.acento_primario_suave)
+    val verde = colorResource(id = R.color.acento_verde)
+    val verdeSuave = colorResource(id = R.color.acento_verde_suave)
+    val ambar = colorResource(id = R.color.acento_ambar)
+    val rojo = colorResource(id = R.color.estado_error)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(fondoPantalla)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp)
+            .padding(top = 14.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        EntradaEscalonada(indice = 0) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                color = Color.Transparent,
+                border = BorderStroke(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            brilloCristal.copy(alpha = 0.72f),
+                            naranjaVivo.copy(alpha = 0.55f)
+                        )
                     )
+                ),
+                shadowElevation = 8.dp
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    naranja.copy(alpha = 0.92f),
+                                    naranjaFuerte.copy(alpha = 0.86f)
+                                )
+                            )
+                        )
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(26.dp)
+                            .align(Alignment.TopCenter)
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        brilloCristal.copy(alpha = 0.28f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Analytics,
+                                contentDescription = null,
+                                tint = textoClaro,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = stringResource(id = R.string.dashboard_title),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = textoClaro
+                            )
+                        }
+
+                        Text(
+                            text = "$${formatearMontoDash(totalVentas)}",
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = textoClaro
+                        )
+
+                        Text(
+                            text = "${historialVentas.size} ventas · $articulosVendidos art. · Promedio $${formatearMontoDash(ticketPromedio)}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = textoClaro.copy(alpha = 0.92f)
+                        )
+                    }
                 }
             }
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = "$${venta.total}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = acentoMonto
-            )
+        }
+
+        EntradaEscalonada(indice = 1) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                TarjetaDashCristal(
+                    titulo = "Inventario",
+                    valor = "$${formatearMontoDash(valorInventario)}",
+                    subtitulo = "${listaProductos.size} prod. · $unidadesTotales pzas",
+                    colorAcento = verde,
+                    fondoAcento = verdeSuave,
+                    icono = Icons.Outlined.Inventory2,
+                    fondoTarjeta = tarjeta,
+                    brilloCristal = brilloCristal,
+                    borde = borde,
+                    tintaPrincipal = tintaPrincipal,
+                    tintaSecundaria = tintaSecundaria,
+                    modifier = Modifier.weight(1f)
+                )
+
+                TarjetaDashCristal(
+                    titulo = "Por cobrar",
+                    valor = "$${formatearMontoDash(saldoFiado)}",
+                    subtitulo = "$cuentasActivas clientes con deuda",
+                    colorAcento = if (saldoFiado > 0.0) rojo else verde,
+                    fondoAcento = if (saldoFiado > 0.0) naranjaSuave else verdeSuave,
+                    icono = Icons.Outlined.PointOfSale,
+                    fondoTarjeta = tarjeta,
+                    brilloCristal = brilloCristal,
+                    borde = borde,
+                    tintaPrincipal = tintaPrincipal,
+                    tintaSecundaria = tintaSecundaria,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        EntradaEscalonada(indice = 2) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                MiniMetricaCristal(
+                    etiqueta = "Stock bajo (≤5)",
+                    valor = stockBajo.toString(),
+                    colorValor = if (stockBajo > 0) ambar else verde,
+                    fondoTarjeta = tarjeta,
+                    brilloCristal = brilloCristal,
+                    borde = borde,
+                    tintaSecundaria = tintaSecundaria,
+                    modifier = Modifier.weight(1f)
+                )
+                MiniMetricaCristal(
+                    etiqueta = "Agotados",
+                    valor = agotados.toString(),
+                    colorValor = if (agotados > 0) rojo else verde,
+                    fondoTarjeta = tarjeta,
+                    brilloCristal = brilloCristal,
+                    borde = borde,
+                    tintaSecundaria = tintaSecundaria,
+                    modifier = Modifier.weight(1f)
+                )
+                MiniMetricaCristal(
+                    etiqueta = "Unidades",
+                    valor = unidadesTotales.toString(),
+                    colorValor = tintaPrincipal,
+                    fondoTarjeta = tarjeta,
+                    brilloCristal = brilloCristal,
+                    borde = borde,
+                    tintaSecundaria = tintaSecundaria,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        EntradaEscalonada(indice = 3) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                color = Color.Transparent,
+                border = BorderStroke(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            brilloCristal.copy(alpha = 0.94f),
+                            borde.copy(alpha = 0.88f)
+                        )
+                    )
+                ),
+                shadowElevation = 6.dp
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    tarjeta.copy(alpha = 0.95f),
+                                    tarjeta.copy(alpha = 0.85f)
+                                )
+                            )
+                        )
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Category,
+                            contentDescription = null,
+                            tint = naranja,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "Valor de inventario por categoría",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = tintaPrincipal
+                        )
+                    }
+
+                    if (categoriasOrdenadas.isEmpty()) {
+                        Text(
+                            text = "Aún no hay valor en inventario registrado.",
+                            fontSize = 12.sp,
+                            color = tintaSecundaria
+                        )
+                    } else {
+                        for ((cat, montoCat) in categoriasOrdenadas) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(campo.copy(alpha = 0.88f), RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = cat,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = tintaPrincipal,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "$${formatearMontoDash(montoCat)}",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = naranja
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

@@ -10,7 +10,7 @@
     <string name="home_welcome">¡Bienvenido Crack!</string>
     <string name="home_subtitle">Gestiona tu tiendita muy rápido y sencillo.</string>
     <string name="home_quick_access">Accesos Rápidos</string>
-    <string name="home_options">3 Opciones</string>
+    <string name="home_options">6 Opciones</string>
     <string name="home_card_products_title">Catálogo de Productos</string>
     <string name="home_card_products_desc">Consulta precios, stock y gestiona artículos</string>
     <string name="home_card_suppliers_title">Catálogo de Surtidores</string>
@@ -24,9 +24,45 @@
     <string name="product_price_stock_label">Precio: $%1$s | Stock: %2$s</string>
     <string name="action_edit">Modificar</string>
     <string name="action_delete">Eliminar</string>
+    <string name="action_options">Opciones</string>
+    <string name="action_close">Cerrar</string>
 
     <string name="products_title">Productos</string>
     <string name="products_registered_count">%1$d artículos registrados</string>
+    <string name="product_status_out_of_stock">Agotado</string>
+    <string name="product_status_low_stock">Stock bajo</string>
+    <string name="product_low_stock_alert">%1$d con stock bajo o agotado</string>
+    <string name="product_filter_low_stock">Poco stock</string>
+    <string name="product_filter_all_categories">Todas</string>
+    <string name="product_filter_all_suppliers">Todos</string>
+    <string name="product_filter_supplier_prefix">Surtidor: %1$s</string>
+    <string name="product_filter_show_all">Mostrar todo</string>
+    <string name="product_filter_apply">Filtrar</string>
+    <string name="product_search_placeholder">Buscar...</string>
+
+    <string name="product_action_sell_one">Vender 1 unidad</string>
+    <string name="product_action_restock">Reabastecer stock</string>
+    <string name="product_action_edit">Modificar producto</string>
+    <string name="product_action_take_photo">Tomar foto</string>
+    <string name="product_action_change_photo">Cambiar foto</string>
+    <string name="product_action_remove_photo">Quitar foto</string>
+    <string name="product_action_assign_supplier">Asignar surtidor</string>
+    <string name="product_action_change_supplier">Cambiar surtidor</string>
+    <string name="product_action_remove_supplier">Quitar surtidor</string>
+    <string name="product_action_delete">Eliminar producto</string>
+
+    <string name="product_restock_title">Reabastecer %1$s</string>
+    <string name="product_restock_current">Existencia actual: %1$d</string>
+    <string name="product_restock_amount_label">Cantidad</string>
+    <string name="product_restock_add_button">Sumar</string>
+    <string name="product_restock_added">+%1$d en %2$s</string>
+    <string name="product_restock_invalid">Escribe una cantidad mayor a 0</string>
+    <string name="product_delete_confirm_title">Eliminar producto</string>
+    <string name="product_delete_confirm_msg">¿Eliminar \"%1$s\"?</string>
+    <string name="product_supplier_dialog_title">Surtidor de %1$s</string>
+    <string name="product_no_suppliers_registered">Sin surtidores registrados.</string>
+    <string name="product_quick_sale_success">Venta rápida: 1 %1$s</string>
+    <string name="product_quick_sale_no_stock">Sin stock de %1$s</string>
 
     <string name="register_panel_title">Panel de Registros</string>
     <string name="register_panel_subtitle">Administra tus altas de inventario y proveedores</string>
@@ -36,6 +72,11 @@
 
     <string name="supplier_location_label">Ubicación: %1$s</string>
     <string name="supplier_phone_label">Tel: %1$s</string>
+    <string name="supplier_action_call">Llamar</string>
+    <string name="supplier_action_edit">Modificar surtidor</string>
+    <string name="supplier_action_delete">Eliminar surtidor</string>
+    <string name="supplier_delete_confirm_title">Eliminar surtidor</string>
+    <string name="supplier_delete_confirm_msg">¿Eliminar a \"%1$s\"?</string>
 
     <string name="suppliers_title">Surtidores</string>
     <string name="suppliers_registered_count">%1$d proveedores registrados</string>
@@ -50,6 +91,10 @@
     <string name="error_invalid_credentials">Usuario o contraseña incorrectos</string>
     <string name="action_sign_in">Ingresar</string>
     <string name="action_create_account">Crear cuenta nueva</string>
+
+    <string name="logout_dialog_title">Cerrar sesión</string>
+    <string name="logout_dialog_msg">¿Quieres salir a la pantalla de inicio de sesión?</string>
+    <string name="logout_dialog_confirm">Salir</string>
 
     <string name="supplier_form_new_title">Nuevo Surtidor</string>
     <string name="supplier_form_edit_title">Editar Surtidor</string>
@@ -99,10 +144,21 @@
     <string name="pos_cart_title">Carrito (%1$d)</string>
     <string name="pos_item_subtotal">Cant: %1$d - Subtotal: $%2$s</string>
     <string name="pos_clear_cart">Vaciar</string>
+    <string name="pos_remove_item">Quitar</string>
     <string name="pos_total_label">Total:</string>
     <string name="pos_payment_label">Pago del cliente ($)</string>
+    <string name="pos_exact_payment">Exacto</string>
+    <string name="pos_clear_payment">Borrar</string>
+    <string name="pos_missing_payment">Faltan $%1$s</string>
     <string name="pos_change_label">Cambio: $%1$s</string>
     <string name="pos_charge_button">Cobrar venta</string>
+    <string name="pos_error_empty_cart">Agrega al menos un producto</string>
+    <string name="pos_error_insufficient_payment">El pago es menor al total</string>
+    <string name="pos_sale_success">Venta registrada</string>
+    <string name="pos_sale_stock_error">Revisa la existencia</string>
+    <string name="pos_no_stock_product">Sin existencia disponible de %1$s</string>
+    <string name="pos_max_stock_reached">Stock máximo alcanzado en %1$s</string>
+    <string name="pos_no_more_stock">Sin más stock de %1$s</string>
 
     <string name="dashboard_title">Dashboard de ventas del dia</string>
     <string name="dashboard_subtitle">Resumen acumulado de cobros y articulos entregados</string>

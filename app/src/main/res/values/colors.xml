@@ -1,22 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="crema_fondo">#EFECE6</color>
+    <!-- Base cálida -->
+    <color name="base_arena">#F6F3EE</color>
+    <color name="superficie_lino">#FFFFFF</color>
+    <color name="superficie_piedra">#F2EFE9</color>
+    <color name="borde_sutil">#E4DDD2</color>
 
-    <color name="naranja_1">#FF9E40</color>
-    <color name="naranja_2">#FB8C00</color>
-    <color name="naranja_3">#EF6C00</color>
-    <color name="naranja_4">#E65100</color>
-    <color name="naranja_5">#BF360C</color>
+    <!-- Textos -->
+    <color name="tinta_principal">#231F1C</color>
+    <color name="tinta_secundaria">#635B53</color>
+    <color name="tinta_suave">#8A8076</color>
 
-    <color name="verde_1">#81C784</color>
-    <color name="verde_2">#66BB6A</color>
-    <color name="verde_3">#43A047</color>
-    <color name="verde_4">#2E7D32</color>
-    <color name="verde_5">#1B5E20</color>
+    <!-- Acento principal: Naranja sólido de captura -->
+    <color name="acento_primario">#DF5608</color>
+    <color name="acento_primario_fuerte">#BD4504</color>
+    <color name="acento_primario_vivo">#F26B1D</color>
+    <color name="acento_primario_suave">#F8E2D4</color>
 
-    <color name="crema_1">#FAFAFA</color>
-    <color name="crema_2">#F5F1EB</color>
-    <color name="crema_3">#E6DFD5</color>
-    <color name="cafe_4">#5C5346</color>
-    <color name="cafe_5">#2C2620</color>
+    <!-- Acento secundario: Verde de captura -->
+    <color name="acento_verde">#2E7D32</color>
+    <color name="acento_verde_fuerte">#1F5C23</color>
+    <color name="acento_verde_vivo">#3D9141</color>
+    <color name="acento_verde_suave">#DCE7DD</color>
+
+    <!-- Acento terciario: Ámbar / Dorado -->
+    <color name="acento_ambar">#D98218</color>
+    <color name="acento_ambar_suave">#FBE8CC</color>
+
+    <!-- Acentos complementarios (íconos de accesos rápidos en captura) -->
+    <color name="acento_azul">#2563EB</color>
+    <color name="acento_azul_suave">#DCE5F7</color>
+    <color name="acento_morado">#7C3AED</color>
+    <color name="acento_morado_suave">#E6E0F8</color>
+
+    <!-- Estados -->
+    <color name="estado_error">#C62828</color>
+    <color name="estado_error_suave">#FADBD7</color>
+
+    <!-- Barra inferior clara de captura -->
+    <color name="dock_fondo">#F7F4EF</color>
+    <color name="dock_borde">#EAE4DA</color>
+    <color name="dock_texto_inactivo">#4A443F</color>
+    <color name="dock_texto_activo">#DF5608</color>
 </resources>

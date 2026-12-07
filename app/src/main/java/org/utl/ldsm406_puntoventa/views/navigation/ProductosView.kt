@@ -1,10 +1,14 @@
 package org.utl.ldsm406_puntoventa.views.navigation
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -13,43 +17,105 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddAPhoto
-import androidx.compose.material.icons.filled.AddShoppingCart
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Factory
-import androidx.compose.material.icons.filled.HideImage
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.utl.ldsm406_puntoventa.R
-import org.utl.ldsm406_puntoventa.data.producto.ItemCarrito
+import org.utl.ldsm406_puntoventa.components.EntradaEscalonada
 import org.utl.ldsm406_puntoventa.data.producto.Producto
 import org.utl.ldsm406_puntoventa.data.producto.ProductoViewModel
 import org.utl.ldsm406_puntoventa.data.surtidor.SurtidorViewModel
 import org.utl.ldsm406_puntoventa.views.modulo_producto.ProductoFormView
 import java.io.File
+import java.io.InputStream
 
-private fun crearUriProducto(context: Context): Uri {
+private fun crearArchivoFotoProducto(context: Context): Pair<File, Uri> {
     val carpeta = File(context.filesDir, "fotos")
-    if (!carpeta.exists()) {
-        carpeta.mkdirs()
-    }
-    val archivo = File(carpeta, "producto_" + System.currentTimeMillis() + ".jpg")
-    return FileProvider.getUriForFile(context, context.packageName + ".provider", archivo)
+    if (!carpeta.exists()) carpeta.mkdirs()
+    val archivo = File(carpeta, "producto_${System.currentTimeMillis()}.jpg")
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", archivo)
+    return Pair(archivo, uri)
 }
 
+private fun copiarUriAGaleriaInternaProducto(context: Context, uriOrigen: Uri): String? {
+    return try {
+        val carpeta = File(context.filesDir, "fotos")
+        if (!carpeta.exists()) carpeta.mkdirs()
+        val destino = File(carpeta, "producto_gal_${System.currentTimeMillis()}.jpg")
+        val input: InputStream = context.contentResolver.openInputStream(uriOrigen) ?: return null
+        input.use { entrada ->
+            destino.outputStream().use { salida ->
+                entrada.copyTo(salida)
+            }
+        }
+        if (destino.exists() && destino.length() > 0L) destino.absolutePath else null
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private fun borrarFotoInternaProducto(context: Context, rutaGuardada: String) {
+    if (rutaGuardada.isBlank()) return
+    try {
+        val carpetaInterna = File(context.filesDir, "fotos").canonicalPath
+        val archivo = when {
+            rutaGuardada.startsWith("file://") -> File(rutaGuardada.toUri().path ?: return)
+            rutaGuardada.startsWith("/") -> File(rutaGuardada)
+            else -> {
+                val nombre = rutaGuardada.toUri().lastPathSegment ?: return
+                File(File(context.filesDir, "fotos"), nombre)
+            }
+        }
+        if (archivo.exists() && archivo.canonicalPath.startsWith(carpetaInterna)) {
+            archivo.delete()
+        }
+    } catch (_: Exception) {
+    }
+}
+
+private fun cargarBitmapProducto(rutaGuardada: String): ImageBitmap? {
+    if (rutaGuardada.isBlank()) return null
+    return try {
+        val archivo = when {
+            rutaGuardada.startsWith("file://") -> File(rutaGuardada.toUri().path ?: return null)
+            rutaGuardada.startsWith("/") -> File(rutaGuardada)
+            else -> null
+        }
+        if (archivo != null && archivo.exists() && archivo.length() > 0L) {
+            val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+            BitmapFactory.decodeFile(archivo.absolutePath, opts)?.asImageBitmap()
+        } else {
+            null
+        }
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private fun formatearPrecioProd(valor: Double): String {
+    val limpio = if (valor < 0.0) 0.0 else valor
+    return if (limpio % 1.0 == 0.0) limpio.toInt().toString() else "%.2f".format(limpio)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductosView(
     productoViewModel: ProductoViewModel = viewModel(),
@@ -57,502 +123,440 @@ fun ProductosView(
 ) {
     val listaProductos by productoViewModel.productos.collectAsState()
     val listaSurtidores by surtidorViewModel.listaSurtidores.collectAsState()
-
-    var prodEditar by remember { mutableStateOf<Producto?>(null) }
-    var prodOpciones by remember { mutableStateOf<Producto?>(null) }
-    var prodSurtidor by remember { mutableStateOf<Producto?>(null) }
-    var prodEliminar by remember { mutableStateOf<Producto?>(null) }
-    var avisoVenta by remember { mutableStateOf("") }
+    val context = LocalContext.current
 
     var textoBuscar by remember { mutableStateOf("") }
-    var soloPocoStock by remember { mutableStateOf(false) }
     var categoriaElegida by remember { mutableStateOf("Todas") }
-    var surtidorElegido by remember { mutableStateOf("Todos") }
+    var soloStockBajo by remember { mutableStateOf(false) }
 
-    val context = LocalContext.current
-    var uriFoto by remember { mutableStateOf<Uri?>(null) }
-    var prodFoto by remember { mutableStateOf<Producto?>(null) }
+    var prodEditar by remember { mutableStateOf<Producto?>(null) }
+    var abrirFormulario by remember { mutableStateOf(false) }
+
+    var prodOpciones by remember { mutableStateOf<Producto?>(null) }
+    var prodAsignarSurtidor by remember { mutableStateOf<Producto?>(null) }
+    var prodConfirmarBorrar by remember { mutableStateOf<Producto?>(null) }
+    var fotoAmpliadaRuta by remember { mutableStateOf<String?>(null) }
+
+    var archivoFotoTemp by remember { mutableStateOf<File?>(null) }
+    var prodFotoObjetivo by remember { mutableStateOf<Producto?>(null) }
+    var aviso by remember { mutableStateOf("") }
 
     val lanzarCamara = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { tomada ->
-        if (tomada && uriFoto != null && prodFoto != null) {
-            val prodActualizado = prodFoto!!.copy(fotoUri = uriFoto.toString())
-            productoViewModel.guardar(prodActualizado) {}
+        val archivo = archivoFotoTemp
+        val objetivo = prodFotoObjetivo
+        if (tomada && archivo != null && archivo.exists() && archivo.length() > 0L && objetivo != null) {
+            borrarFotoInternaProducto(context, objetivo.fotoUri)
+            productoViewModel.guardar(objetivo.copy(fotoUri = archivo.absolutePath)) {
+                aviso = "Foto actualizada en ${objetivo.nombre}"
+            }
+        } else if (archivo != null && archivo.exists()) {
+            archivo.delete()
         }
-        uriFoto = null
-        prodFoto = null
+        archivoFotoTemp = null
+        prodFotoObjetivo = null
     }
 
-    if (prodEliminar != null) {
-        val actualBorrar = prodEliminar!!
+    val lanzarGaleria = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        val objetivo = prodFotoObjetivo
+        if (uri != null && objetivo != null) {
+            val nuevaRuta = copiarUriAGaleriaInternaProducto(context, uri)
+            if (nuevaRuta != null) {
+                borrarFotoInternaProducto(context, objetivo.fotoUri)
+                productoViewModel.guardar(objetivo.copy(fotoUri = nuevaRuta)) {
+                    aviso = "Foto de galería guardada en ${objetivo.nombre}"
+                }
+            } else {
+                aviso = "No se pudo cargar la imagen de galería"
+            }
+        }
+        prodFotoObjetivo = null
+    }
+
+    fun abrirCamara(objetivo: Producto) {
+        val (nuevoArchivo, nuevaUri) = crearArchivoFotoProducto(context)
+        archivoFotoTemp = nuevoArchivo
+        prodFotoObjetivo = objetivo
+        try {
+            lanzarCamara.launch(nuevaUri)
+        } catch (_: Exception) {
+            if (nuevoArchivo.exists()) nuevoArchivo.delete()
+            archivoFotoTemp = null
+            prodFotoObjetivo = null
+            aviso = "No se pudo abrir la cámara"
+        }
+    }
+
+    fun abrirGaleria(objetivo: Producto) {
+        prodFotoObjetivo = objetivo
+        try {
+            lanzarGaleria.launch("image/*")
+        } catch (_: Exception) {
+            prodFotoObjetivo = null
+            aviso = "No se pudo abrir la galería"
+        }
+    }
+
+    val fondoPantalla = colorResource(id = R.color.base_arena)
+    val tarjeta = colorResource(id = R.color.superficie_lino)
+    val brilloCristal = colorResource(id = R.color.superficie_lino)
+    val campo = colorResource(id = R.color.superficie_piedra)
+    val borde = colorResource(id = R.color.dock_borde)
+    val tintaPrincipal = colorResource(id = R.color.tinta_principal)
+    val tintaSecundaria = colorResource(id = R.color.tinta_secundaria)
+    val textoClaro = colorResource(id = R.color.superficie_lino)
+    val naranja = colorResource(id = R.color.acento_primario)
+    val naranjaFuerte = colorResource(id = R.color.acento_primario_fuerte)
+    val naranjaSuave = colorResource(id = R.color.acento_primario_suave)
+    val verde = colorResource(id = R.color.acento_verde)
+    val verdeSuave = colorResource(id = R.color.acento_verde_suave)
+    val ambar = colorResource(id = R.color.acento_ambar)
+    val rojo = colorResource(id = R.color.estado_error)
+
+    val categorias = remember(listaProductos) {
+        val lista = mutableListOf("Todas")
+        for (p in listaProductos) {
+            val cat = p.categoria.trim()
+            if (cat.isNotEmpty() && !lista.contains(cat)) lista.add(cat)
+        }
+        lista
+    }
+
+    val productosFiltrados = remember(listaProductos, textoBuscar, categoriaElegida, soloStockBajo) {
+        val consulta = textoBuscar.trim().lowercase()
+        listaProductos.filter { p ->
+            val pasaStock = if (soloStockBajo) p.existencia <= 5 else true
+            val pasaCat = if (categoriaElegida == "Todas") true else p.categoria.trim().equals(categoriaElegida, ignoreCase = true)
+            val pasaTexto = if (consulta.isEmpty()) true else {
+                p.nombre.lowercase().contains(consulta) ||
+                        p.categoria.lowercase().contains(consulta) ||
+                        p.surtidorNombre.lowercase().contains(consulta)
+            }
+            pasaStock && pasaCat && pasaTexto
+        }
+    }
+
+    val campoColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = tarjeta.copy(alpha = 0.94f),
+        unfocusedContainerColor = tarjeta.copy(alpha = 0.82f),
+        focusedBorderColor = naranja,
+        unfocusedBorderColor = borde,
+        focusedLabelColor = naranja,
+        unfocusedLabelColor = tintaSecundaria,
+        cursorColor = naranja,
+        focusedTextColor = tintaPrincipal,
+        unfocusedTextColor = tintaPrincipal
+    )
+
+    if (abrirFormulario) {
+        ProductoFormView(
+            productoEditar = prodEditar,
+            onGuardar = { guardado ->
+                productoViewModel.guardar(guardado) {
+                    abrirFormulario = false
+                    prodEditar = null
+                    aviso = "Producto guardado"
+                }
+            },
+            onEliminar = {
+                if (prodEditar != null) {
+                    borrarFotoInternaProducto(context, prodEditar!!.fotoUri)
+                    productoViewModel.eliminar(prodEditar!!)
+                    abrirFormulario = false
+                    prodEditar = null
+                    aviso = "Producto eliminado"
+                }
+            },
+            onCancelar = {
+                abrirFormulario = false
+                prodEditar = null
+            }
+        )
+        return
+    }
+
+    // Menú de 3 puntos para producto
+    if (prodOpciones != null) {
+        val actual = prodOpciones!!
+        ModalBottomSheet(
+            onDismissRequest = { prodOpciones = null },
+            containerColor = tarjeta.copy(alpha = 0.98f),
+            shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 8.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = actual.nombre,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = tintaPrincipal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "Surtidor: ${actual.surtidorNombre.ifBlank { "Sin asignar" }}",
+                    fontSize = 12.sp,
+                    color = tintaSecundaria
+                )
+
+                HorizontalDivider(color = borde)
+
+                ListItem(
+                    headlineContent = { Text("Editar producto", fontWeight = FontWeight.SemiBold, color = tintaPrincipal) },
+                    leadingContent = { Icon(Icons.Outlined.Edit, contentDescription = null, tint = naranja) },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            prodOpciones = null
+                            prodEditar = actual
+                            abrirFormulario = true
+                        }
+                )
+
+                ListItem(
+                    headlineContent = { Text("Asignar surtidor", fontWeight = FontWeight.SemiBold, color = tintaPrincipal) },
+                    leadingContent = { Icon(Icons.Outlined.LocalShipping, contentDescription = null, tint = verde) },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            prodOpciones = null
+                            prodAsignarSurtidor = actual
+                        }
+                )
+
+                ListItem(
+                    headlineContent = { Text("Tomar foto con cámara", fontWeight = FontWeight.SemiBold, color = tintaPrincipal) },
+                    leadingContent = { Icon(Icons.Outlined.PhotoCamera, contentDescription = null, tint = naranja) },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            prodOpciones = null
+                            abrirCamara(actual)
+                        }
+                )
+
+                ListItem(
+                    headlineContent = { Text("Elegir de galería", fontWeight = FontWeight.SemiBold, color = tintaPrincipal) },
+                    leadingContent = { Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, tint = naranja) },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            prodOpciones = null
+                            abrirGaleria(actual)
+                        }
+                )
+
+                if (actual.fotoUri.isNotBlank()) {
+                    ListItem(
+                        headlineContent = { Text("Borrar foto", fontWeight = FontWeight.SemiBold, color = rojo) },
+                        leadingContent = { Icon(Icons.Outlined.HideImage, contentDescription = null, tint = rojo) },
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable {
+                                prodOpciones = null
+                                borrarFotoInternaProducto(context, actual.fotoUri)
+                                productoViewModel.guardar(actual.copy(fotoUri = "")) {
+                                    aviso = "Foto eliminada de ${actual.nombre}"
+                                }
+                            }
+                    )
+                }
+
+                ListItem(
+                    headlineContent = { Text("Eliminar producto", fontWeight = FontWeight.Bold, color = rojo) },
+                    leadingContent = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = rojo) },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            prodOpciones = null
+                            prodConfirmarBorrar = actual
+                        }
+                )
+            }
+        }
+    }
+
+    // Diálogo asignar surtidor
+    if (prodAsignarSurtidor != null) {
+        val objetivo = prodAsignarSurtidor!!
         AlertDialog(
-            onDismissRequest = { prodEliminar = null },
-            containerColor = colorResource(id = R.color.crema_fondo),
+            onDismissRequest = { prodAsignarSurtidor = null },
+            containerColor = tarjeta.copy(alpha = 0.98f),
             shape = RoundedCornerShape(22.dp),
             title = {
-                Text(
-                    text = "Eliminar producto",
-                    fontWeight = FontWeight.Bold,
-                    color = colorResource(id = R.color.cafe_5)
-                )
+                Text("Asignar surtidor", fontWeight = FontWeight.Bold, color = tintaPrincipal)
             },
             text = {
-                Text(
-                    text = "¿Seguro que quieres eliminar \"${actualBorrar.nombre}\"? Esta acción no se puede deshacer.",
-                    color = colorResource(id = R.color.cafe_4)
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Producto: ${objetivo.nombre}",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = tintaSecundaria
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            productoViewModel.guardar(objetivo.copy(surtidorNombre = "")) {
+                                aviso = "Surtidor quitado de ${objetivo.nombre}"
+                            }
+                            prodAsignarSurtidor = null
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, borde),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Sin surtidor", color = tintaSecundaria)
+                    }
+
+                    for (surt in listaSurtidores) {
+                        val seleccionado = objetivo.surtidorNombre.equals(surt.nombre, ignoreCase = true)
+                        Button(
+                            onClick = {
+                                productoViewModel.guardar(objetivo.copy(surtidorNombre = surt.nombre)) {
+                                    aviso = "Surtidor ${surt.nombre} asignado a ${objetivo.nombre}"
+                                }
+                                prodAsignarSurtidor = null
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (seleccionado) verde else campo,
+                                contentColor = if (seleccionado) textoClaro else tintaPrincipal
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(surt.nombre, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             },
+            confirmButton = {
+                TextButton(onClick = { prodAsignarSurtidor = null }) {
+                    Text("Cerrar", color = tintaSecundaria)
+                }
+            }
+        )
+    }
+
+    // Confirmación borrar producto
+    if (prodConfirmarBorrar != null) {
+        val borrarObj = prodConfirmarBorrar!!
+        AlertDialog(
+            onDismissRequest = { prodConfirmarBorrar = null },
+            containerColor = tarjeta.copy(alpha = 0.98f),
+            shape = RoundedCornerShape(22.dp),
+            title = { Text("Eliminar producto", fontWeight = FontWeight.Bold, color = rojo) },
+            text = { Text("¿Seguro que deseas eliminar \"${borrarObj.nombre}\"?", color = tintaPrincipal) },
             confirmButton = {
                 Button(
                     onClick = {
-                        productoViewModel.eliminar(actualBorrar)
-                        prodEliminar = null
+                        borrarFotoInternaProducto(context, borrarObj.fotoUri)
+                        productoViewModel.eliminar(borrarObj)
+                        prodConfirmarBorrar = null
+                        aviso = "Producto eliminado"
                     },
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = colorResource(id = R.color.crema_fondo)
-                    )
+                    colors = ButtonDefaults.buttonColors(containerColor = rojo, contentColor = textoClaro),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("Eliminar", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                OutlinedButton(
-                    onClick = { prodEliminar = null },
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text("Cancelar", color = colorResource(id = R.color.cafe_5))
+                TextButton(onClick = { prodConfirmarBorrar = null }) {
+                    Text("Cancelar", color = tintaSecundaria)
                 }
             }
         )
     }
 
-    if (prodOpciones != null) {
-        val actual = prodOpciones!!
+    // Foto ampliada
+    if (fotoAmpliadaRuta != null) {
+        val bmp = remember(fotoAmpliadaRuta) { cargarBitmapProducto(fotoAmpliadaRuta!!) }
         AlertDialog(
-            onDismissRequest = { prodOpciones = null },
-            containerColor = colorResource(id = R.color.crema_fondo),
+            onDismissRequest = { fotoAmpliadaRuta = null },
+            containerColor = tarjeta.copy(alpha = 0.98f),
             shape = RoundedCornerShape(22.dp),
-            title = {
-                Text(
-                    text = actual.nombre,
-                    fontWeight = FontWeight.Bold,
-                    color = colorResource(id = R.color.cafe_5)
-                )
-            },
+            title = { Text("Vista previa", fontWeight = FontWeight.Bold, color = tintaPrincipal) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
+                if (bmp != null) {
+                    Image(
+                        bitmap = bmp,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                prodOpciones = null
-                                if (actual.existencia > 0) {
-                                    productoViewModel.registrarVenta(
-                                        listOf(ItemCarrito(producto = actual, cantidad = 1))
-                                    ) { ok ->
-                                        avisoVenta = if (ok) {
-                                            "Venta rápida de 1 ${actual.nombre}"
-                                        } else {
-                                            "Sin stock de ${actual.nombre}"
-                                        }
-                                    }
-                                } else {
-                                    avisoVenta = "Sin stock de ${actual.nombre}"
-                                }
-                            }
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AddShoppingCart,
-                            contentDescription = null,
-                            tint = colorResource(id = R.color.verde_4)
-                        )
-                        Text(
-                            text = "Vender 1 unidad",
-                            fontWeight = FontWeight.SemiBold,
-                            color = colorResource(id = R.color.cafe_5)
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                prodOpciones = null
-                                prodEditar = actual
-                            }
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = null,
-                            tint = colorResource(id = R.color.naranja_4)
-                        )
-                        Text(
-                            text = "Modificar producto",
-                            fontWeight = FontWeight.SemiBold,
-                            color = colorResource(id = R.color.cafe_5)
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                prodOpciones = null
-                                val nuevaUri = crearUriProducto(context)
-                                uriFoto = nuevaUri
-                                prodFoto = actual
-                                lanzarCamara.launch(nuevaUri)
-                            }
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AddAPhoto,
-                            contentDescription = null,
-                            tint = colorResource(id = R.color.naranja_4)
-                        )
-                        Text(
-                            text = if (actual.fotoUri.isEmpty()) "Tomar foto" else "Cambiar foto",
-                            fontWeight = FontWeight.SemiBold,
-                            color = colorResource(id = R.color.cafe_5)
-                        )
-                    }
-
-                    if (actual.fotoUri.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    prodOpciones = null
-                                    val sinFoto = actual.copy(fotoUri = "")
-                                    productoViewModel.guardar(sinFoto) {}
-                                }
-                                .padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.HideImage,
-                                contentDescription = null,
-                                tint = colorResource(id = R.color.cafe_4)
-                            )
-                            Text(
-                                text = "Quitar foto",
-                                fontWeight = FontWeight.SemiBold,
-                                color = colorResource(id = R.color.cafe_4)
-                            )
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                prodOpciones = null
-                                prodSurtidor = actual
-                            }
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Factory,
-                            contentDescription = null,
-                            tint = colorResource(id = R.color.verde_4)
-                        )
-                        Text(
-                            text = if (actual.surtidorNombre.isEmpty()) {
-                                "Asignar surtidor"
-                            } else {
-                                "Cambiar surtidor"
-                            },
-                            fontWeight = FontWeight.SemiBold,
-                            color = colorResource(id = R.color.cafe_5)
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                prodOpciones = null
-                                prodEliminar = actual
-                            }
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                        Text(
-                            text = "Eliminar producto",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { prodOpciones = null }) {
-                    Text("Cerrar", color = colorResource(id = R.color.cafe_5))
-                }
-            }
-        )
-    }
-
-    if (prodSurtidor != null) {
-        val actualSurt = prodSurtidor!!
-        AlertDialog(
-            onDismissRequest = { prodSurtidor = null },
-            containerColor = colorResource(id = R.color.crema_fondo),
-            shape = RoundedCornerShape(22.dp),
-            title = {
-                Text(
-                    text = "Surtidor de ${actualSurt.nombre}",
-                    fontWeight = FontWeight.Bold,
-                    color = colorResource(id = R.color.cafe_5)
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (listaSurtidores.isEmpty()) {
-                        Text(
-                            text = "Aún no tienes surtidores registrados.",
-                            color = colorResource(id = R.color.cafe_4)
-                        )
-                    } else {
-                        for (i in listaSurtidores.indices) {
-                            val surt = listaSurtidores[i]
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (actualSurt.surtidorNombre == surt.nombre) {
-                                    colorResource(id = R.color.verde_4).copy(alpha = 0.16f)
-                                } else {
-                                    colorResource(id = R.color.crema_2)
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        val actualizado = actualSurt.copy(surtidorNombre = surt.nombre)
-                                        productoViewModel.guardar(actualizado) {}
-                                        prodSurtidor = null
-                                    }
-                            ) {
-                                Text(
-                                    text = surt.nombre,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colorResource(id = R.color.cafe_5),
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    if (actualSurt.surtidorNombre.isNotEmpty()) {
-                        TextButton(
-                            onClick = {
-                                val actualizado = actualSurt.copy(surtidorNombre = "")
-                                productoViewModel.guardar(actualizado) {}
-                                prodSurtidor = null
-                            }
-                        ) {
-                            Text(
-                                text = "Quitar surtidor actual",
-                                color = MaterialTheme.colorScheme.error,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { prodSurtidor = null }) {
-                    Text("Cerrar", color = colorResource(id = R.color.cafe_5))
-                }
-            }
-        )
-    }
-
-    val categorias = mutableListOf("Todas")
-    val surtidoresFiltro = mutableListOf("Todos")
-    for (prod in listaProductos) {
-        val catLimpia = prod.categoria.trim()
-        if (catLimpia.isNotEmpty() && !categorias.contains(catLimpia)) {
-            categorias.add(catLimpia)
-        }
-        val surtLimpio = prod.surtidorNombre.trim()
-        if (surtLimpio.isNotEmpty() && !surtidoresFiltro.contains(surtLimpio)) {
-            surtidoresFiltro.add(surtLimpio)
-        }
-    }
-
-    var cantidadPocoStock = 0
-    val productosFiltrados = mutableListOf<Producto>()
-    val consulta = textoBuscar.trim().lowercase()
-
-    for (prod in listaProductos) {
-        if (prod.existencia <= 5) {
-            cantidadPocoStock = cantidadPocoStock + 1
-        }
-
-        val pasaStock = if (soloPocoStock) prod.existencia <= 5 else true
-        val pasaCategoria = if (categoriaElegida == "Todas") {
-            true
-        } else {
-            prod.categoria.trim().equals(categoriaElegida, ignoreCase = true)
-        }
-        val pasaSurtidor = if (surtidorElegido == "Todos") {
-            true
-        } else {
-            prod.surtidorNombre.trim().equals(surtidorElegido, ignoreCase = true)
-        }
-        val pasaTexto = if (consulta.isEmpty()) {
-            true
-        } else {
-            prod.nombre.lowercase().contains(consulta) ||
-                    prod.categoria.lowercase().contains(consulta) ||
-                    prod.surtidorNombre.lowercase().contains(consulta)
-        }
-
-        if (pasaStock && pasaCategoria && pasaSurtidor && pasaTexto) {
-            productosFiltrados.add(prod)
-        }
-    }
-
-    if (prodEditar != null) {
-        ProductoFormView(
-            productoEditar = prodEditar,
-            onGuardar = { prodGuardado ->
-                productoViewModel.guardar(prodGuardado) {
-                    prodEditar = null
-                }
-            },
-            onEliminar = {
-                if (prodEditar != null) {
-                    productoViewModel.eliminar(prodEditar!!)
-                    prodEditar = null
-                }
-            },
-            onCancelar = {
-                prodEditar = null
-            }
-        )
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colorResource(id = R.color.crema_1))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = colorResource(id = R.color.crema_fondo),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = colorResource(id = R.color.naranja_4).copy(alpha = 0.15f),
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Inventory2,
-                                contentDescription = null,
-                                tint = colorResource(id = R.color.naranja_4)
-                            )
-                        }
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(id = R.string.products_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = colorResource(id = R.color.cafe_5)
-                        )
-                        Text(
-                            text = stringResource(id = R.string.products_registered_count, productosFiltrados.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colorResource(id = R.color.cafe_4)
-                        )
-                    }
-                }
-            }
-
-            AnimatedVisibility(visible = cantidadPocoStock > 0) {
-                Card(
-                    onClick = { soloPocoStock = !soloPocoStock },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
+                            .height(240.dp)
+                            .clip(RoundedCornerShape(16.dp))
                     )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Alerta: $cantidadPocoStock producto(s) con poco stock o agotado",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Text(
-                            text = if (soloPocoStock) "Ver todos" else "Filtrar",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { fotoAmpliadaRuta = null }) {
+                    Text("Cerrar", color = naranja, fontWeight = FontWeight.Bold)
                 }
             }
+        )
+    }
 
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(fondoPantalla)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        EntradaEscalonada(indice = 0) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(id = R.string.products_title),
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = tintaPrincipal
+                    )
+                    Text(
+                        text = "${productosFiltrados.size} de ${listaProductos.size} productos",
+                        fontSize = 12.sp,
+                        color = tintaSecundaria
+                    )
+                }
+            }
+        }
+
+        EntradaEscalonada(indice = 1) {
             OutlinedTextField(
                 value = textoBuscar,
                 onValueChange = { textoBuscar = it },
-                placeholder = { Text("Buscar producto, categoría o surtidor...") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = colorResource(id = R.color.naranja_4)
-                    )
-                },
-                trailingIcon = {
-                    if (textoBuscar.isNotEmpty()) {
+                label = { Text("Buscar producto o surtidor...") },
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = naranja) },
+                trailingIcon = if (textoBuscar.isNotEmpty()) {
+                    {
                         IconButton(onClick = { textoBuscar = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = null)
+                            Icon(Icons.Outlined.Clear, contentDescription = null, tint = tintaSecundaria)
                         }
                     }
+                } else {
+                    null
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = campoColors,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
 
+        EntradaEscalonada(indice = 2) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -561,60 +565,175 @@ fun ProductosView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FilterChip(
-                    selected = soloPocoStock,
-                    onClick = { soloPocoStock = !soloPocoStock },
-                    label = { Text("Poco stock (<= 5)") }
+                    selected = soloStockBajo,
+                    onClick = { soloStockBajo = !soloStockBajo },
+                    label = { Text("Stock bajo (≤5)") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = campo.copy(alpha = 0.88f),
+                        labelColor = tintaPrincipal,
+                        selectedContainerColor = ambar,
+                        selectedLabelColor = textoClaro
+                    )
                 )
-
-                for (i in categorias.indices) {
-                    val cat = categorias[i]
+                for (cat in categorias) {
+                    val sel = categoriaElegida == cat
                     FilterChip(
-                        selected = categoriaElegida == cat,
+                        selected = sel,
                         onClick = { categoriaElegida = cat },
-                        label = { Text(cat) }
-                    )
-                }
-            }
-
-            if (surtidoresFiltro.size > 1) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    for (i in surtidoresFiltro.indices) {
-                        val surtNombre = surtidoresFiltro[i]
-                        FilterChip(
-                            selected = surtidorElegido == surtNombre,
-                            onClick = { surtidorElegido = surtNombre },
-                            label = {
-                                Text(if (surtNombre == "Todos") "Surtidor: Todos" else surtNombre)
-                            }
+                        label = { Text(cat, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = campo.copy(alpha = 0.88f),
+                            labelColor = tintaPrincipal,
+                            selectedContainerColor = naranja,
+                            selectedLabelColor = textoClaro
                         )
-                    }
+                    )
                 }
             }
+        }
 
-            AnimatedVisibility(visible = avisoVenta.isNotEmpty()) {
-                Text(
-                    text = avisoVenta,
-                    color = colorResource(id = R.color.verde_4),
-                    fontWeight = FontWeight.Bold
-                )
-            }
+        AnimatedVisibility(visible = aviso.isNotEmpty()) {
+            Text(
+                text = aviso,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = naranja,
+                modifier = Modifier.animateContentSize()
+            )
+        }
 
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(productosFiltrados.size) { i ->
-                    val producto = productosFiltrados[i]
-                    ProductoCard(
-                        producto = producto,
-                        onAbrirAcciones = { prodOpciones = producto }
-                    )
+        LazyColumn(
+            contentPadding = PaddingValues(bottom = 92.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(
+                count = productosFiltrados.size,
+                key = { index -> productosFiltrados[index].id }
+            ) { i ->
+                val producto = productosFiltrados[i]
+                val bmp = remember(producto.fotoUri) { cargarBitmapProducto(producto.fotoUri) }
+                val agotado = producto.existencia <= 0
+                val bajo = !agotado && producto.existencia <= 5
+
+                EntradaEscalonada(indice = (i + 3).coerceAtMost(12)) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    brilloCristal.copy(alpha = 0.92f),
+                                    borde.copy(alpha = 0.88f)
+                                )
+                            )
+                        ),
+                        shadowElevation = 5.dp
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            tarjeta.copy(alpha = 0.95f),
+                                            tarjeta.copy(alpha = 0.84f)
+                                        )
+                                    )
+                                )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(58.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(campo.copy(alpha = 0.9f))
+                                        .clickable {
+                                            if (bmp != null) fotoAmpliadaRuta = producto.fotoUri
+                                            else abrirCamara(producto)
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (bmp != null) {
+                                        Image(
+                                            bitmap = bmp,
+                                            contentDescription = producto.nombre,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Inventory2,
+                                            contentDescription = null,
+                                            tint = tintaSecundaria
+                                        )
+                                    }
+                                }
+
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = producto.nombre,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = tintaPrincipal,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Text(
+                                            text = "$${formatearPrecioProd(producto.precio)}",
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = naranja
+                                        )
+                                    }
+
+                                    Text(
+                                        text = if (agotado) "Agotado" else "Stock: ${producto.existencia}",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = when {
+                                            agotado -> rojo
+                                            bajo -> ambar
+                                            else -> verde
+                                        }
+                                    )
+
+                                    Text(
+                                        text = "Surtidor: ${producto.surtidorNombre.ifBlank { "Sin asignar" }}",
+                                        fontSize = 11.sp,
+                                        color = tintaSecundaria,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+
+                                IconButton(onClick = { prodOpciones = producto }) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.MoreVert,
+                                        contentDescription = "Opciones",
+                                        tint = tintaPrincipal
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

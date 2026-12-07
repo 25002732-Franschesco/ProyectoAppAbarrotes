@@ -1,135 +1,240 @@
 package org.utl.ldsm406_puntoventa.views
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import org.utl.ldsm406_puntoventa.R
-import org.utl.ldsm406_puntoventa.components.BottonBar
-import org.utl.ldsm406_puntoventa.views.navigation.CatalogoView
-import org.utl.ldsm406_puntoventa.views.navigation.DashboardView
-import org.utl.ldsm406_puntoventa.views.navigation.InicioView
-import org.utl.ldsm406_puntoventa.views.navigation.ProductosYSurtidoresView
-import org.utl.ldsm406_puntoventa.views.navigation.VentasView
+import org.utl.ldsm406_puntoventa.components.DockOverlayContainer
+import org.utl.ldsm406_puntoventa.data.producto.ProductoViewModel
+import org.utl.ldsm406_puntoventa.data.surtidor.SurtidorViewModel
+import org.utl.ldsm406_puntoventa.views.modeulo_surtidor.SurtidorFormView
+import org.utl.ldsm406_puntoventa.views.modulo_producto.ProductoFormView
+import org.utl.ldsm406_puntoventa.views.navigation.*
 
 @Composable
 fun HomeView(
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit = {},
+    productoViewModel: ProductoViewModel = viewModel(),
+    surtidorViewModel: SurtidorViewModel = viewModel()
 ) {
-    var selectedItem by remember { mutableStateOf(0) }
-    var mostrarDialogoSalir by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var mostrarCorteCaja by remember { mutableStateOf(false) }
+    var formularioAlta by remember { mutableIntStateOf(0) } // 0 = producto, 1 = surtidor
 
-    val pedirConfirmacionSalir = {
-        mostrarDialogoSalir = true
-    }
+    val fondoArena = colorResource(id = R.color.base_arena)
+    val tarjeta = colorResource(id = R.color.superficie_lino)
+    val brilloCristal = colorResource(id = R.color.superficie_lino)
+    val bordeCristal = colorResource(id = R.color.dock_borde)
+    val naranja = colorResource(id = R.color.acento_primario)
+    val naranjaFuerte = colorResource(id = R.color.acento_primario_fuerte)
+    val verde = colorResource(id = R.color.acento_verde)
+    val verdeFuerte = colorResource(id = R.color.acento_verde_fuerte)
+    val tintaPrincipal = colorResource(id = R.color.tinta_principal)
+    val textoClaro = colorResource(id = R.color.superficie_lino)
 
-    if (mostrarDialogoSalir) {
-        AlertDialog(
-            onDismissRequest = { mostrarDialogoSalir = false },
-            containerColor = colorResource(id = R.color.crema_fondo),
-            shape = RoundedCornerShape(22.dp),
-            icon = {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                    contentDescription = null,
-                    tint = colorResource(id = R.color.naranja_4)
-                )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(fondoArena)
+            .statusBarsPadding()
+    ) {
+        DockOverlayContainer(
+            selectedItem = selectedTab,
+            onItemSelected = { index ->
+                mostrarCorteCaja = false
+                selectedTab = index
             },
-            title = {
-                Text(
-                    text = "Cerrar sesión",
-                    fontWeight = FontWeight.Bold,
-                    color = colorResource(id = R.color.cafe_5)
-                )
-            },
-            text = {
-                Text(
-                    text = "¿En realidad quieres salir e ir a la pantalla de inicio de sesión?",
-                    color = colorResource(id = R.color.cafe_4)
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        mostrarDialogoSalir = false
-                        onCerrarSesion()
-                    },
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colorResource(id = R.color.naranja_4),
-                        contentColor = colorResource(id = R.color.crema_fondo)
-                    )
-                ) {
-                    Text(
-                        text = "Sí, salir",
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            },
-            dismissButton = {
-                OutlinedButton(
-                    onClick = { mostrarDialogoSalir = false },
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(
-                        text = "Cancelar",
-                        color = colorResource(id = R.color.cafe_5)
-                    )
-                }
-            }
-        )
-    }
-
-    Scaffold(
-        containerColor = colorResource(id = R.color.crema_1),
-        bottomBar = {
-            BottonBar(
-                selectedItem = selectedItem,
-                onItemSelected = { index ->
-                    selectedItem = index
-                }
-            )
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
+            modifier = Modifier.fillMaxSize()
         ) {
-            AnimatedContent(
-                targetState = selectedItem,
-                transitionSpec = { fadeIn() togetherWith fadeOut() }
-            ) { destino ->
-                when (destino) {
+            if (mostrarCorteCaja) {
+                CorteCajaView(
+                    productoViewModel = productoViewModel,
+                    onVolver = { mostrarCorteCaja = false }
+                )
+            } else {
+                when (selectedTab) {
                     0 -> InicioView(
-                        onItemSelected = { nuevoIndice -> selectedItem = nuevoIndice },
-                        onCerrarSesion = pedirConfirmacionSalir
+                        onItemSelected = { destino -> selectedTab = destino },
+                        onIrACorteCaja = { mostrarCorteCaja = true },
+                        onCerrarSesion = onCerrarSesion,
+                        productoViewModel = productoViewModel,
+                        surtidorViewModel = surtidorViewModel
                     )
-                    1 -> ProductosYSurtidoresView()
-                    2 -> CatalogoView()
-                    3 -> VentasView()
-                    4 -> DashboardView()
+
+                    1 -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(22.dp),
+                                color = Color.Transparent,
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            brilloCristal.copy(alpha = 0.92f),
+                                            bordeCristal.copy(alpha = 0.85f)
+                                        )
+                                    )
+                                ),
+                                shadowElevation = 6.dp
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            brush = Brush.verticalGradient(
+                                                colors = listOf(
+                                                    tarjeta.copy(alpha = 0.94f),
+                                                    tarjeta.copy(alpha = 0.82f)
+                                                )
+                                            )
+                                        )
+                                        .padding(6.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    val esProd = formularioAlta == 0
+                                    val esSurt = formularioAlta == 1
+
+                                    Surface(
+                                        onClick = { formularioAlta = 0 },
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = Color.Transparent,
+                                        border = BorderStroke(
+                                            width = 1.dp,
+                                            brush = Brush.verticalGradient(
+                                                colors = listOf(
+                                                    if (esProd) brilloCristal.copy(alpha = 0.7f) else Color.Transparent,
+                                                    if (esProd) naranjaFuerte else Color.Transparent
+                                                )
+                                            )
+                                        ),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(
+                                                    if (esProd) {
+                                                        Brush.verticalGradient(
+                                                            colors = listOf(
+                                                                naranja.copy(alpha = 0.94f),
+                                                                naranjaFuerte.copy(alpha = 0.90f)
+                                                            )
+                                                        )
+                                                    } else {
+                                                        Brush.verticalGradient(
+                                                            colors = listOf(Color.Transparent, Color.Transparent)
+                                                        )
+                                                    }
+                                                )
+                                                .padding(vertical = 10.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "Producto",
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (esProd) textoClaro else tintaPrincipal
+                                            )
+                                        }
+                                    }
+
+                                    Surface(
+                                        onClick = { formularioAlta = 1 },
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = Color.Transparent,
+                                        border = BorderStroke(
+                                            width = 1.dp,
+                                            brush = Brush.verticalGradient(
+                                                colors = listOf(
+                                                    if (esSurt) brilloCristal.copy(alpha = 0.7f) else Color.Transparent,
+                                                    if (esSurt) verdeFuerte else Color.Transparent
+                                                )
+                                            )
+                                        ),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(
+                                                    if (esSurt) {
+                                                        Brush.verticalGradient(
+                                                            colors = listOf(
+                                                                verde.copy(alpha = 0.94f),
+                                                                verdeFuerte.copy(alpha = 0.90f)
+                                                            )
+                                                        )
+                                                    } else {
+                                                        Brush.verticalGradient(
+                                                            colors = listOf(Color.Transparent, Color.Transparent)
+                                                        )
+                                                    }
+                                                )
+                                                .padding(vertical = 10.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "Surtidor",
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (esSurt) textoClaro else tintaPrincipal
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (formularioAlta == 0) {
+                                ProductoFormView(
+                                    onGuardar = { producto ->
+                                        productoViewModel.guardar(producto) {
+                                            selectedTab = 2
+                                        }
+                                    },
+                                    onCancelar = { selectedTab = 0 }
+                                )
+                            } else {
+                                SurtidorFormView(
+                                    onGuardar = { surtidor ->
+                                        surtidorViewModel.guardar(surtidor) {
+                                            selectedTab = 2
+                                        }
+                                    },
+                                    onCancelar = { selectedTab = 0 }
+                                )
+                            }
+                        }
+                    }
+
+                    2 -> ProductosYSurtidoresView(
+                        productoViewModel = productoViewModel,
+                        surtidorViewModel = surtidorViewModel
+                    )
+
+                    3 -> VentasView(
+                        productoViewModel = productoViewModel
+                    )
+
+                    4 -> DashboardView(
+                        productoViewModel = productoViewModel
+                    )
                 }
             }
         }
     }
-}
-
-@Composable
-@Preview
-fun PreviewHomeView() {
-    HomeView(onCerrarSesion = {})
 }

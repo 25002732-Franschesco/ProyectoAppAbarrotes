@@ -1,6 +1,12 @@
 package org.utl.ldsm406_puntoventa.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,8 +14,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.colorResource
@@ -45,10 +54,14 @@ fun CategoriaSelector(
     onCategoriaSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val naranja = colorResource(id = R.color.naranja_4)
-    val crema = colorResource(id = R.color.crema_fondo)
-    val cafe = colorResource(id = R.color.cafe_5)
-    val bordeSuave = colorResource(id = R.color.cafe_4).copy(alpha = 0.25f)
+    val terracota = colorResource(id = R.color.acento_primario)
+    val terracotaVivo = colorResource(id = R.color.acento_primario_vivo)
+    val terracotaSuave = colorResource(id = R.color.acento_primario_suave)
+    val tarjeta = colorResource(id = R.color.superficie_lino)
+    val tintaPrincipal = colorResource(id = R.color.tinta_principal)
+    val tintaSecundaria = colorResource(id = R.color.tinta_secundaria)
+    val textoActivo = colorResource(id = R.color.dock_texto_activo)
+    val bordeSuave = colorResource(id = R.color.borde_sutil)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -56,45 +69,77 @@ fun CategoriaSelector(
     ) {
         Text(
             text = "Categoría",
-            fontSize = 14.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
-            color = cafe
+            color = tintaSecundaria
         )
 
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 2.dp)
         ) {
             items(categoriasTienda.size) { i ->
                 val cat = categoriasTienda[i]
                 val elegida = categoriaSeleccionada == cat.nombre
-                val fondo = if (elegida) naranja else crema
-                val borde = if (elegida) naranja else bordeSuave
-                val colorTexto = if (elegida) Color.White else cafe
-                val colorIcono = if (elegida) Color.White else naranja
+
+                val escala by animateFloatAsState(
+                    targetValue = if (elegida) 1.04f else 1.0f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    )
+                )
+                val borde by animateColorAsState(
+                    targetValue = if (elegida) terracota else bordeSuave,
+                    animationSpec = tween(180)
+                )
+                val colorContenido by animateColorAsState(
+                    targetValue = if (elegida) textoActivo else tintaPrincipal,
+                    animationSpec = tween(180)
+                )
 
                 Surface(
                     onClick = { onCategoriaSelected(cat.nombre) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = fondo,
-                    border = BorderStroke(1.dp, borde)
+                    shape = RoundedCornerShape(15.dp),
+                    color = if (elegida) Color.Transparent else tarjeta,
+                    border = BorderStroke(1.5.dp, borde),
+                    shadowElevation = if (elegida) 5.dp else 1.dp,
+                    modifier = Modifier.scale(escala)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        modifier = Modifier
+                            .then(
+                                if (elegida) {
+                                    Modifier.background(Brush.horizontalGradient(listOf(terracota, terracotaVivo)))
+                                } else {
+                                    Modifier
+                                }
+                            )
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = cat.icono,
-                            contentDescription = cat.nombre,
-                            tint = colorIcono,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(22.dp)
+                                .background(
+                                    color = if (elegida) textoActivo.copy(alpha = 0.2f) else terracotaSuave,
+                                    shape = RoundedCornerShape(7.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = cat.icono,
+                                contentDescription = cat.nombre,
+                                tint = if (elegida) textoActivo else terracota,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
                         Text(
                             text = cat.nombre,
                             fontSize = 13.sp,
                             fontWeight = if (elegida) FontWeight.Bold else FontWeight.Medium,
-                            color = colorTexto
+                            color = colorContenido
                         )
                     }
                 }

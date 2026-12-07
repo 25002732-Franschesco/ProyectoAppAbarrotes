@@ -11,7 +11,7 @@
     <string name="home_welcome">Welcome Crack!</string>
     <string name="home_subtitle">Manage your store quickly and easily.</string>
     <string name="home_quick_access">Quick Access</string>
-    <string name="home_options">3 Options</string>
+    <string name="home_options">6 Options</string>
     <string name="home_card_products_title">Product Catalog</string>
     <string name="home_card_products_desc">Check prices, stock, and manage items</string>
     <string name="home_card_suppliers_title">Suppliers Catalog</string>
@@ -25,9 +25,45 @@
     <string name="product_price_stock_label">Price: $%1$s | Stock: %2$s</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
+    <string name="action_options">Options</string>
+    <string name="action_close">Close</string>
 
     <string name="products_title">Products</string>
     <string name="products_registered_count">%1$d items registered</string>
+    <string name="product_status_out_of_stock">Out of stock</string>
+    <string name="product_status_low_stock">Low stock</string>
+    <string name="product_low_stock_alert">%1$d with low or zero stock</string>
+    <string name="product_filter_low_stock">Low stock</string>
+    <string name="product_filter_all_categories">All</string>
+    <string name="product_filter_all_suppliers">All</string>
+    <string name="product_filter_supplier_prefix">Supplier: %1$s</string>
+    <string name="product_filter_show_all">Show all</string>
+    <string name="product_filter_apply">Filter</string>
+    <string name="product_search_placeholder">Search...</string>
+
+    <string name="product_action_sell_one">Sell 1 unit</string>
+    <string name="product_action_restock">Restock inventory</string>
+    <string name="product_action_edit">Edit product</string>
+    <string name="product_action_take_photo">Take photo</string>
+    <string name="product_action_change_photo">Change photo</string>
+    <string name="product_action_remove_photo">Remove photo</string>
+    <string name="product_action_assign_supplier">Assign supplier</string>
+    <string name="product_action_change_supplier">Change supplier</string>
+    <string name="product_action_remove_supplier">Remove supplier</string>
+    <string name="product_action_delete">Delete product</string>
+
+    <string name="product_restock_title">Restock %1$s</string>
+    <string name="product_restock_current">Current stock: %1$d</string>
+    <string name="product_restock_amount_label">Quantity</string>
+    <string name="product_restock_add_button">Add stock</string>
+    <string name="product_restock_added">+%1$d in %2$s</string>
+    <string name="product_restock_invalid">Enter a quantity greater than 0</string>
+    <string name="product_delete_confirm_title">Delete product</string>
+    <string name="product_delete_confirm_msg">Delete \"%1$s\"?</string>
+    <string name="product_supplier_dialog_title">Supplier for %1$s</string>
+    <string name="product_no_suppliers_registered">No suppliers registered.</string>
+    <string name="product_quick_sale_success">Quick sale: 1 %1$s</string>
+    <string name="product_quick_sale_no_stock">Out of stock: %1$s</string>
 
     <string name="register_panel_title">Registration Panel</string>
     <string name="register_panel_subtitle">Manage your inventory and supplier entries</string>
@@ -37,6 +73,11 @@
 
     <string name="supplier_location_label">Location: %1$s</string>
     <string name="supplier_phone_label">Phone: %1$s</string>
+    <string name="supplier_action_call">Call</string>
+    <string name="supplier_action_edit">Edit supplier</string>
+    <string name="supplier_action_delete">Delete supplier</string>
+    <string name="supplier_delete_confirm_title">Delete supplier</string>
+    <string name="supplier_delete_confirm_msg">Delete \"%1$s\"?</string>
 
     <string name="suppliers_title">Suppliers</string>
     <string name="suppliers_registered_count">%1$d suppliers registered</string>
@@ -51,6 +92,10 @@
     <string name="error_invalid_credentials">Incorrect username or password</string>
     <string name="action_sign_in">Sign In</string>
     <string name="action_create_account">Create new account</string>
+
+    <string name="logout_dialog_title">Log out</string>
+    <string name="logout_dialog_msg">Do you want to return to the sign-in screen?</string>
+    <string name="logout_dialog_confirm">Exit</string>
 
     <string name="supplier_form_new_title">New Supplier</string>
     <string name="supplier_form_edit_title">Edit Supplier</string>
@@ -101,10 +146,21 @@
     <string name="pos_cart_title">Cart (%1$d)</string>
     <string name="pos_item_subtotal">Qty: %1$d - Subtotal: $%2$s</string>
     <string name="pos_clear_cart">Clear</string>
+    <string name="pos_remove_item">Remove</string>
     <string name="pos_total_label">Total:</string>
     <string name="pos_payment_label">Customer payment ($)</string>
+    <string name="pos_exact_payment">Exact</string>
+    <string name="pos_clear_payment">Clear</string>
+    <string name="pos_missing_payment">Missing $%1$s</string>
     <string name="pos_change_label">Change: $%1$s</string>
     <string name="pos_charge_button">Charge sale</string>
+    <string name="pos_error_empty_cart">Add at least one product</string>
+    <string name="pos_error_insufficient_payment">Payment is less than total</string>
+    <string name="pos_sale_success">Sale recorded</string>
+    <string name="pos_sale_stock_error">Check stock availability</string>
+    <string name="pos_no_stock_product">No stock available for %1$s</string>
+    <string name="pos_max_stock_reached">Max stock reached for %1$s</string>
+    <string name="pos_no_more_stock">No more stock for %1$s</string>
 
     <string name="dashboard_title">Daily Sales Dashboard</string>
     <string name="dashboard_subtitle">Accumulated summary of charges and items sold</string>

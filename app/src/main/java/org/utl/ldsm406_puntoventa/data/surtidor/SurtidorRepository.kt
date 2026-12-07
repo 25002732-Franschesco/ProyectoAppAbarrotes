@@ -7,6 +7,10 @@ class SurtidorRepository(
 ) {
     val obtenerSurtidores: Flow<List<Surtidor>> = surtidoresDAO.obtenerSurtidores()
 
+    suspend fun obtenerSurtidoresSnapshot(): List<Surtidor> {
+        return surtidoresDAO.obtenerSurtidoresSnapshot()
+    }
+
     suspend fun insertar(surtidor: Surtidor) {
         surtidoresDAO.insertar(surtidor)
     }
